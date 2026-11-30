@@ -46,4 +46,4 @@ CRUD completo demonstrado em **Cliente** e **Veículo** (entidades principais). 
 
 ## Formatação exigida para o PDF final
 
-Difere do padrão das atividades anteriores (Calibri 11): **Arial 12, espaçamento 1,5, margens 2,5 cm**, folha de rosto com instituição, disciplina, professor, semestre, título do sistema e aluno com RA. Nome do arquivo: `entrega/A3_ModelagemSoftware_<Turma>_GUSTEC_Estacionamento.pdf`. Seção obrigatória "Ferramentas e Tecnologias Empregadas" declarando o uso de IA generativa (apoio na organização do trabalho).
+Difere do padrão das atividades anteriores (Calibri 11): **Arial 12, espaçamento 1,5, margens 2,5 cm**, folha de rosto com instituição, disciplina, professor, semestre, título do sistema e aluno com RA. Nome do arquivo: `entrega/A3_ModelagemSoftware_GustavoPereira_GUSTEC_Estacionamento.pdf`. Seção obrigatória "Ferramentas e Tecnologias Empregadas" declarando o uso de IA generativa (apoio na organização do trabalho).

@@ -5,7 +5,7 @@ Aluno: Gustavo Pereira – RA 826212235 (trabalho individual)
 
 Arquivos desta entrega
 
-1. A3_ModelagemSoftware_TURMA_GUSTEC_Estacionamento.pdf
+1. A3_ModelagemSoftware_GustavoPereira_GUSTEC_Estacionamento.pdf
    Documento Técnico de Especificação: introdução, justificativa, requisitos (RF, RNF, RN),
    diagramas UML, modelo conceitual e lógico, normalização e justificativa do SGBD.
 

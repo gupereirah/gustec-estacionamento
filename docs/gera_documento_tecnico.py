@@ -5,8 +5,8 @@ O script monta um HTML (docs/documento_tecnico.html) e usa o Google Chrome em mo
 headless para imprimir o PDF, de modo que os diagramas entram como SVG vetorial.
 
 Uso (a partir de A3_Estacionamento/):
-    python3 docs/gera_documento_tecnico.py <Turma>
-Saída: entrega/A3_ModelagemSoftware_<Turma>_GUSTEC_Estacionamento.pdf
+    python3 docs/gera_documento_tecnico.py
+Saída: entrega/A3_ModelagemSoftware_GustavoPereira_GUSTEC_Estacionamento.pdf
 
 Os catálogos de requisitos são lidos de docs/requisitos.md (fonte única) e o DDL
 de banco/schema.sql.
@@ -18,11 +18,13 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-TURMA = sys.argv[1] if len(sys.argv) > 1 else "TURMA"
+# Nome exigido pelo edital: A3_ModelagemSoftware_Turma_NomeDoSistema.pdf.
+# O trabalho é individual: a "turma" (equipe) é o próprio aluno, e o sistema é o GUSTEC Estacionamento.
+TURMA = sys.argv[1] if len(sys.argv) > 1 else "GustavoPereira"
 SAIDA_HTML = RAIZ / "docs" / "documento_tecnico.html"
 ENTREGA = RAIZ / "entrega"
 ENTREGA.mkdir(exist_ok=True)
-SAIDA_PDF = ENTREGA / f"A3_ModelagemSoftware_{TURMA}_GUSTEC_Estacionamento.pdf"
+SAIDA_PDF = ENTREGA / ("A3_ModelagemSoftware_" + (f"{TURMA}_" if TURMA else "") + "GUSTEC_Estacionamento.pdf")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
