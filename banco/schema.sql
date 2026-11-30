@@ -2,7 +2,7 @@
 -- GUSTEC – Sistema de Gestão de Estacionamento
 -- Script de banco de dados (DDL + DML)  |  SGBD: Cloudflare D1 (SQLite)
 -- Autor: Gustavo Pereira (RA 826212235) – USJT – Modelagem de Software – A3
--- Versão: 1.2 – 30/11/2026 (veículo avulso, desconto na saída e ocorrências)
+-- Versão: 1.3 – 30/11/2026 (veículo avulso, desconto na saída, ocorrências e prisma)
 --
 -- Execução local:   wrangler d1 execute gustec --local --file=banco/schema.sql
 -- Execução remota:  wrangler d1 execute gustec --remote --file=banco/schema.sql
@@ -39,7 +39,7 @@ CREATE TABLE veiculo (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     cliente_id  INTEGER,                                               -- NULL = veículo avulso
     placa       TEXT    NOT NULL UNIQUE CHECK (length(placa) = 7),     -- RN06
-    modelo      TEXT,                                                  -- opcional no avulso
+    modelo      TEXT,                                                  -- marca e modelo; opcional no avulso
     cor         TEXT,
     tipo        TEXT    NOT NULL CHECK (tipo IN ('carro', 'moto')),
     pcd         INTEGER NOT NULL DEFAULT 0 CHECK (pcd IN (0, 1)),
@@ -92,6 +92,8 @@ CREATE TABLE estadia (
     vaga_id             INTEGER NOT NULL,
     tarifa_id           INTEGER NOT NULL,
     entrada             TEXT    NOT NULL DEFAULT (datetime('now')),
+    -- RN12: número do prisma colocado no veículo; opcional
+    prisma              INTEGER CHECK (prisma IS NULL OR prisma BETWEEN 1 AND 9999),
     saida               TEXT,
     valor_cobrado       REAL    CHECK (valor_cobrado IS NULL OR valor_cobrado >= 0),
     -- RN10: desconto concedido na saída, em % sobre o valor calculado
@@ -115,6 +117,8 @@ CREATE TABLE estadia (
 CREATE UNIQUE INDEX idx_estadia_veiculo_aberta ON estadia (veiculo_id) WHERE status = 'aberta';
 -- RN02: uma vaga só pode ter uma estadia aberta
 CREATE UNIQUE INDEX idx_estadia_vaga_aberta    ON estadia (vaga_id)    WHERE status = 'aberta';
+-- RN12: um prisma só pode estar em um veículo do pátio por vez
+CREATE UNIQUE INDEX idx_estadia_prisma_aberta  ON estadia (prisma)     WHERE status = 'aberta' AND prisma IS NOT NULL;
 -- Consultas de histórico (RF08) e painel (RF07)
 CREATE INDEX idx_estadia_entrada ON estadia (entrada);
 CREATE INDEX idx_estadia_status  ON estadia (status);
@@ -152,14 +156,15 @@ INSERT INTO cliente (id, nome, cpf, telefone) VALUES
     (3, 'Carla Mendes Rocha',  '34567890175', '11987650003'),
     (4, 'Diego Santos Alves',  '45678901249', NULL);
 
--- Veículos 1 a 5 são de mensalistas; 6 a 8 são avulsos (entraram só com placa e tipo)
+-- Veículos 1 a 5 são de mensalistas; 6 a 8 são avulsos (entraram só com placa e tipo;
+-- o operador informou a marca e o modelo do 6, que são opcionais)
 INSERT INTO veiculo (id, cliente_id, placa, modelo, cor, tipo, pcd) VALUES
     (1, 1,    'ABC1D23', 'Fiat Argo',        'Prata',    'carro', 0),
     (2, 1,    'DEF4E56', 'Honda CG 160',     'Preta',    'moto',  0),
     (3, 2,    'GHI7F89', 'Toyota Corolla',   'Branco',   'carro', 0),
     (4, 3,    'JKL0G12', 'Chevrolet Onix',   'Azul',     'carro', 1),
     (5, 4,    'MNO3H45', 'Yamaha Fazer 250', 'Vermelha', 'moto',  0),
-    (6, NULL, 'PQR6I78', NULL,               NULL,       'carro', 0),
+    (6, NULL, 'PQR6I78', 'Hyundai HB20',    NULL,       'carro', 0),
     (7, NULL, 'STU9J01', NULL,               NULL,       'carro', 0),
     (8, NULL, 'VWX2K34', NULL,               NULL,       'moto',  0);
 
@@ -195,9 +200,9 @@ INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, saida, valor_c
     (8, 6, 3, 2, '2026-11-27 13:00:00', '2026-11-27 14:30:00', 16.20, 10, 'dinheiro',       'fechada',   NULL);
 
 -- Estadias abertas, com entrada relativa ao momento da carga (coerentes com as vagas 1 e 5 ocupadas)
-INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, status) VALUES
-    (6, 1, 1, 2, datetime('now', '-3 hours', '-20 minutes'), 'aberta'),   -- mensalista
-    (7, 8, 5, 3, datetime('now', '-2 hours', '-10 minutes'), 'aberta');   -- avulso (moto)
+INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, prisma, status) VALUES
+    (6, 1, 1, 2, datetime('now', '-3 hours', '-20 minutes'), 12,   'aberta'),   -- mensalista, prisma 12
+    (7, 8, 5, 3, datetime('now', '-2 hours', '-10 minutes'), NULL, 'aberta');   -- avulso (moto), sem prisma
 
 INSERT INTO ocorrencia (id, estadia_id, placa, tipo, descricao, status, aberta_em, resolvida_em, resolucao) VALUES
     (1, 3,    'STU9J01', 'objeto', 'Guarda-chuva esquecido no banco traseiro',

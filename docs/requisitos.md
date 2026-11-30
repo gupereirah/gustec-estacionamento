@@ -1,6 +1,6 @@
 # GUSTEC – Catálogo de Requisitos
 
-GUSTEC – Sistema de Gestão de Estacionamento. Versão 1.2 – 30/11/2026 (inclui cliente avulso e mensalista, três perfis, desconto e ocorrências). Fonte única para o Documento Técnico e para os diagramas; a coluna "Rastreabilidade" liga cada item aos casos de uso (UC) e às regras de negócio (RN).
+GUSTEC – Sistema de Gestão de Estacionamento. Versão 1.3 – 30/11/2026 (inclui cliente avulso e mensalista, três perfis, desconto, ocorrências, prisma e sugestão de marca e modelo). Fonte única para o Documento Técnico e para os diagramas; a coluna "Rastreabilidade" liga cada item aos casos de uso (UC) e às regras de negócio (RN).
 
 ## Requisitos Funcionais (RF)
 
@@ -10,7 +10,7 @@ GUSTEC – Sistema de Gestão de Estacionamento. Versão 1.2 – 30/11/2026 (inc
 | RF02 | O sistema deve permitir cadastrar, consultar, alterar e excluir **veículos de mensalistas**, com placa, modelo, cor, tipo (carro ou moto) e indicação de PCD, vinculados a um cliente. | UC02 Manter Veículo; RN06, RN07 |
 | RF03 | O sistema deve permitir cadastrar, consultar, alterar e excluir **vagas**, com número, setor, tipo (carro, moto ou PCD) e status (livre, ocupada ou em manutenção). | UC03 Manter Vaga; RN02 |
 | RF04 | O sistema deve permitir manter a **tabela de tarifas** do cliente avulso por tipo de veículo, com valor da primeira hora, valor da hora adicional, teto da diária e minutos de tolerância. | UC04 Manter Tarifa; RN04, RN05 |
-| RF05 | O sistema deve **registrar a entrada** de um veículo a partir da placa, criando uma estadia aberta com data e hora de entrada e alocando uma vaga livre compatível (escolhida pelo supervisor ou, na tela do operador, indicada pelo sistema). A placa de mensalista é reconhecida pelo cadastro; qualquer outra placa entra como **avulso**, informando apenas o tipo do veículo. | UC05 Registrar Entrada; RN01, RN02, RN03, RN09 |
+| RF05 | O sistema deve **registrar a entrada** de um veículo a partir da placa, criando uma estadia aberta com data e hora de entrada e alocando uma vaga livre compatível (escolhida pelo supervisor ou, na tela do operador, indicada pelo sistema). A placa de mensalista é reconhecida pelo cadastro; qualquer outra placa entra como **avulso**, informando apenas o tipo do veículo. O **número do prisma** e a **marca e modelo** podem ser informados, mas são opcionais. | UC05 Registrar Entrada; RN01, RN02, RN03, RN09, RN12 |
 | RF06 | O sistema deve **registrar a saída** de um veículo e liberar a vaga. Para o avulso, calcula automaticamente o valor devido a partir da tarifa e do tempo de permanência e registra a forma de pagamento, permitindo conceder desconto até o limite do perfil; para o mensalista, a saída não gera cobrança. | UC06 Registrar Saída e Cobrar; RN04, RN05, RN08, RN09, RN10 |
 | RF07 | O sistema deve exibir um **painel de ocupação** com o total de vagas livres, ocupadas e em manutenção por setor e por tipo. | UC07 Consultar Ocupação |
 | RF08 | O sistema deve permitir **consultar o histórico de estadias** filtrando por placa, cliente ou período, exibindo entrada, saída, vaga e valor cobrado. | UC08 Consultar Histórico |
@@ -18,6 +18,7 @@ GUSTEC – Sistema de Gestão de Estacionamento. Versão 1.2 – 30/11/2026 (inc
 | RF10 | O sistema deve permitir ao operador **abrir uma ocorrência** do pátio (avaria no veículo, objeto esquecido, problema na vaga ou outro), informando opcionalmente a placa e uma descrição. | UC10 Abrir Ocorrência; RN06, RN11 |
 | RF11 | O sistema deve permitir ao supervisor **consultar as ocorrências e registrar a resolução** de cada uma. | UC11 Tratar Ocorrência; RN11 |
 | RF12 | O sistema deve oferecer ao operador uma **tela simplificada**, apenas com entrada, saída e ocorrência, e restringir as demais funções aos perfis Supervisor e Gerente. | UC05, UC06, UC10; RNF01 |
+| RF13 | O sistema deve **sugerir marca e modelo** enquanto o usuário digita, para carro e para moto, a partir de um catálogo gravado na aplicação (origem: Tabela FIPE). O campo é opcional na entrada, aceita texto livre e não depende de serviço externo em tempo de execução. | UC05 Registrar Entrada, UC02 Manter Veículo; RNF01 |
 
 ## Requisitos Não Funcionais (RNF)
 
@@ -45,6 +46,7 @@ GUSTEC – Sistema de Gestão de Estacionamento. Versão 1.2 – 30/11/2026 (inc
 | RN09 | Veículo vinculado a um cliente é de **mensalista** e não paga por estadia (coberta pela mensalidade); veículo sem cliente é **avulso** e paga pela tarifa (RN04 e RN05). | Define em RF05 quem é avulso e, em RF06, se há cobrança. |
 | RN10 | O desconto na saída é um percentual inteiro sobre o valor calculado, limitado pelo perfil de quem concede: Operador até 20%, Supervisor até 50% e Gerente até 100% (cortesia). O percentual concedido fica registrado na estadia. | Condiciona o valor cobrado em RF06. |
 | RN11 | Toda ocorrência nasce "aberta"; somente ocorrência aberta pode ser resolvida, e a resolução exige um texto. Se a placa informada tiver estadia aberta, a ocorrência fica vinculada a ela. | Condiciona RF10 e RF11. |
+| RN12 | O prisma (número colocado no veículo para localizá-lo no pátio) é opcional; quando informado, é um inteiro de 1 a 9999 e não pode estar em dois veículos do pátio ao mesmo tempo. Ao encerrar a estadia, o número volta a ficar disponível. A saída pode ser localizada pela placa ou pelo prisma. | Condiciona RF05 e a busca de RF06. |
 
 ## Casos de uso (para o diagrama)
 

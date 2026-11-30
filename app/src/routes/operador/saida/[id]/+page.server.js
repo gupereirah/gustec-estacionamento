@@ -16,6 +16,8 @@ export async function load({ platform, params, url, locals }) {
     return {
       placa: p.estadia.placa,
       vaga: `${p.estadia.setor}-${p.estadia.numero_vaga}`,
+      prisma: p.estadia.prisma,
+      modelo: p.estadia.modelo,
       mensalista: p.mensalista,
       minutos: p.minutos,
       valorCalculado: p.valorCalculado,

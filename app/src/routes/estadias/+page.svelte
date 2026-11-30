@@ -53,7 +53,7 @@
               <span class="forte">{e.cliente ?? 'Cliente avulso'}</span>
               <span class="sub-linha">{e.cliente_id ? 'Mensalista' : 'Avulso'}</span>
             </td>
-            <td>{e.setor}-{e.numero_vaga}</td>
+            <td>{e.setor}-{e.numero_vaga}{#if e.prisma}<span class="sub-linha">prisma {e.prisma}</span>{/if}</td>
             <td>{formatarDataHora(e.entrada)}</td>
             <td>{formatarDataHora(e.saida)}</td>
             <td class="num forte">

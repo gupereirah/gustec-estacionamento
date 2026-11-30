@@ -1,5 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
+  import CampoModelo from '$lib/components/CampoModelo.svelte';
   import Icone from '$lib/components/Icone.svelte';
   import Placa from '$lib/components/Placa.svelte';
 
@@ -17,6 +18,22 @@
 
 {#if erro}<div class="op-faixa erro"><Icone nome="alerta" tamanho={30} /> <span>{erro}</span></div>{/if}
 
+{#snippet opcionais()}
+  <!-- Prisma (RN12) e marca/modelo (RF13): o manobrista pode deixar os dois em branco -->
+  <div class="op-opcionais" class:so-prisma={Boolean(c.modelo)}>
+    <label>
+      <span>Prisma <small>opcional</small></span>
+      <input name="prisma" value={form?.prisma ?? ''} inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Nº" autocomplete="off" />
+    </label>
+    {#if !c.modelo}
+      <label>
+        <span>Marca e modelo <small>opcional</small></span>
+        <CampoModelo value={form?.modelo ?? ''} placeholder="Ex.: Fiat Argo" />
+      </label>
+    {/if}
+  </div>
+{/snippet}
+
 {#if !c}
   <form class="op-placa" method="GET">
     <!-- svelte-ignore a11y_autofocus -->
@@ -32,6 +49,7 @@
     {:else}
       <span class="etiqueta avulso">Avulso</span>
     {/if}
+    {#if c.modelo}<span class="suave">{c.modelo}</span>{/if}
     {#if c.vaga && !c.jaEstacionado}
       <span class="rotulo">Vaga</span>
       <span class="grande">{c.vaga}</span>
@@ -45,15 +63,17 @@
     {#if c.vaga}
       <form method="POST" use:enhance>
         <input type="hidden" name="placa" value={data.placa} />
+        {@render opcionais()}
         <button class="op-botao entrada centro"><Icone nome="ok" tamanho={40} traco={2.2} /> Confirmar</button>
       </form>
     {:else}
       <div class="op-faixa erro"><Icone nome="alerta" tamanho={30} /> <span>Não há vaga livre para este veículo.</span></div>
     {/if}
   {:else}
-    <p class="op-pergunta">Que veículo é?</p>
     <form class="op-menu" style="flex: 0" method="POST" use:enhance>
       <input type="hidden" name="placa" value={data.placa} />
+      {@render opcionais()}
+      <p class="op-pergunta">Que veículo é?</p>
       {#if c.temVaga.carro}
         <button class="op-botao entrada medio" name="tipo" value="carro"><Icone nome="carro" tamanho={38} /> Carro</button>
       {/if}

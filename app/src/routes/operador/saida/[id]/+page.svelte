@@ -19,7 +19,8 @@
 
 <div class="op-cartao">
   <Placa valor={data.placa} grande />
-  <span class="suave">Vaga {data.vaga} · {formatarDuracao(data.minutos)}</span>
+  {#if data.modelo}<strong>{data.modelo}</strong>{/if}
+  <span class="suave">{data.prisma ? `Vaga ${data.vaga} · Prisma ${data.prisma}` : `Vaga ${data.vaga}`} · {formatarDuracao(data.minutos)}</span>
   {#if data.mensalista}
     <span class="etiqueta mensalista">Mensalista</span>
     <span class="grande">Não paga</span>

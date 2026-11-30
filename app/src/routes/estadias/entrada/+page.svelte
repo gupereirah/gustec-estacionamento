@@ -1,5 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
+  import CampoModelo from '$lib/components/CampoModelo.svelte';
   import Icone from '$lib/components/Icone.svelte';
   import Placa from '$lib/components/Placa.svelte';
   import { TIPO_VAGA, TIPO_VEICULO } from '$lib/formato.js';
@@ -54,7 +55,7 @@
         {:else if c.veiculo}
           <span class="etiqueta avulso">Avulso</span>
           <span class="nome">Cliente avulso</span>
-          <span class="suave">{TIPO_VEICULO[c.veiculo.tipo]}{c.veiculo.pcd ? ' · PCD' : ''} · já esteve aqui antes</span>
+          <span class="suave">{c.veiculo.modelo ? `${c.veiculo.modelo} · ` : ''}{TIPO_VEICULO[c.veiculo.tipo]}{c.veiculo.pcd ? ' · PCD' : ''} · já esteve aqui antes</span>
         {:else}
           <span class="etiqueta avulso">Avulso</span>
           <span class="nome">Cliente avulso</span>
@@ -115,6 +116,18 @@
                 </label>
               {/each}
             </div>
+          </div>
+          <div class="campos" style="margin-top: 18px">
+            <label class="campo">
+              <span>Prisma <small>· opcional</small></span>
+              <input class="mono" name="prisma" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Nº do prisma" autocomplete="off" />
+            </label>
+            {#if !c.veiculo?.modelo}
+              <div class="campo">
+                <span>Marca e modelo <small>· opcional</small></span>
+                <CampoModelo tipo={c.veiculo?.tipo ?? tipo} />
+              </div>
+            {/if}
           </div>
           <div class="acoes-form">
             <button class="botao grande"><Icone nome="ok" /> Confirmar entrada</button>

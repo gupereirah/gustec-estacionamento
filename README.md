@@ -17,6 +17,7 @@ compatíveis, calcula o valor pela tabela de tarifas e mantém o histórico de e
 |---|---|
 | `app/` | Código-fonte: SvelteKit (JavaScript) para Cloudflare Workers |
 | `banco/schema.sql` | Script do banco: DDL + DML de carga inicial (Cloudflare D1 / SQLite) |
+| `banco/gera_catalogo_modelos.js` | Importa marcas e modelos da Tabela FIPE (API pública) para o catálogo da aplicação; só precisa ser rodado para atualizar o catálogo |
 | `diagramas/` | Diagramas UML e de dados em `.drawio`, `.svg` e `.png` |
 | `docs/requisitos.md` | Catálogo de requisitos (RF, RNF, RN) e casos de uso |
 | `docs/modelo_dados.md` | Justificativa do SGBD, modelo lógico e prova de 3FN |
@@ -66,6 +67,7 @@ Placas da carga inicial para testar:
 | `lib/server/estadia.js` | `ServicoEstadia`: entrada, saída com desconto, cancelamento e painel (RN01, RN02, RN03, RN08, RN09, RN10) |
 | `lib/server/ocorrencia.js` | `ServicoOcorrencia`: abrir e resolver ocorrências (RN11) |
 | `routes/operador/` | Tela simplificada do manobrista: entrada, saída e ocorrência |
+| `lib/server/catalogo.js` | Sugestão de marca e modelo (RF13) a partir de `catalogo_modelos.json`, gerado da Tabela FIPE por `banco/gera_catalogo_modelos.js` |
 | `lib/regras.js` | Compatibilidade de vaga (RN03) e mensalista ou avulso (RN09), usadas no servidor e na tela |
 | `lib/server/db.js` | `RepositorioD1` e repositórios por entidade; SQL parametrizado e lotes atômicos |
 | `lib/server/validacao.js` | Validação de placa e CPF (RN06) |

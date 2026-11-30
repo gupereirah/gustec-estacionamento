@@ -116,9 +116,14 @@ export class RepositorioVeiculos extends RepositorioD1 {
     );
   }
 
-  /** «extend» Registrar Veículo Avulso: só placa e tipo, sem cliente. */
-  async registrarAvulso(placa, tipo, pcd) {
-    return this.salvar({ cliente_id: null, placa, modelo: null, cor: null, tipo, pcd: pcd ? 1 : 0 });
+  /** «extend» Registrar Veículo Avulso: só placa e tipo, sem cliente. Marca e modelo são opcionais. */
+  async registrarAvulso(placa, tipo, pcd, modelo = null) {
+    return this.salvar({ cliente_id: null, placa, modelo, cor: null, tipo, pcd: pcd ? 1 : 0 });
+  }
+
+  /** Completa a marca e o modelo de um veículo que ainda não os tem. */
+  async definirModelo(id, modelo) {
+    await this.db.prepare(`UPDATE veiculo SET modelo = ? WHERE id = ? AND modelo IS NULL`).bind(modelo, id).run();
   }
 
   buscarPorPlaca(placa) {
@@ -274,6 +279,11 @@ export class RepositorioEstadias extends RepositorioD1 {
     return this.db.prepare(`${SELECT_ESTADIA} WHERE v.placa = ? AND e.status = 'aberta'`).bind(placa).first();
   }
 
+  /** RN12: estadia aberta que está com o prisma informado. */
+  buscarAbertaPorPrisma(prisma) {
+    return this.db.prepare(`${SELECT_ESTADIA} WHERE e.prisma = ? AND e.status = 'aberta'`).bind(prisma).first();
+  }
+
   listarAbertas() {
     return this.consultar(`${SELECT_ESTADIA} WHERE e.status = 'aberta' ORDER BY e.entrada`);
   }
@@ -294,17 +304,18 @@ export class RepositorioEstadias extends RepositorioD1 {
   /**
    * Mensagem 22 da sequência do UC05. Lote atômico (RNF06): cria a estadia e ocupa a vaga.
    * A estadia só é inserida se a vaga ainda estiver livre (RN02); os índices únicos
-   * parciais do esquema barram a segunda estadia aberta do veículo (RN01) ou da vaga.
+   * parciais do esquema barram a segunda estadia aberta do veículo (RN01) ou da vaga
+   * e o prisma repetido no pátio (RN12).
    * @returns {Promise<number|null>} id da estadia, ou null se a vaga deixou de estar livre
    */
-  async abrir(veiculoId, vagaId, tarifaId, entradaSql) {
+  async abrir(veiculoId, vagaId, tarifaId, entradaSql, prisma = null) {
     const [insercao] = await this.db.batch([
       this.db
         .prepare(
-          `INSERT INTO estadia (veiculo_id, vaga_id, tarifa_id, entrada)
-           SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM vaga WHERE id = ? AND status = 'livre')`
+          `INSERT INTO estadia (veiculo_id, vaga_id, tarifa_id, entrada, prisma)
+           SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM vaga WHERE id = ? AND status = 'livre')`
         )
-        .bind(veiculoId, vagaId, tarifaId, entradaSql, vagaId),
+        .bind(veiculoId, vagaId, tarifaId, entradaSql, prisma, vagaId),
       this.db.prepare(`UPDATE vaga SET status = 'ocupada' WHERE id = ? AND status = 'livre'`).bind(vagaId)
     ]);
     return insercao.meta.changes > 0 ? insercao.meta.last_row_id : null;
@@ -406,6 +417,7 @@ export function traduzirErroBanco(e) {
   if (msg.includes('vaga.setor')) return 'Já existe uma vaga com este setor e número.';
   if (msg.includes('tarifa.tipo_veiculo')) return 'Já existe uma tarifa deste tipo com a mesma data de vigência.';
   if (msg.includes('estadia.veiculo_id')) return 'Este veículo já possui uma estadia aberta (RN01).';
+  if (msg.includes('estadia.prisma')) return 'Este prisma já está em outro veículo do pátio (RN12).';
   if (msg.includes('estadia.vaga_id')) return 'Esta vaga já está ocupada por outra estadia (RN02).';
   if (msg.includes('FOREIGN KEY')) return 'O registro está vinculado a outros dados e não pode ser excluído (RN07).';
   return `Erro ao gravar no banco: ${msg}`;

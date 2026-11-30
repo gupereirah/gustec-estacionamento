@@ -39,6 +39,7 @@
 
   <dl class="resumo">
     <div><dt>Vaga</dt><dd>{e.setor}-{e.numero_vaga}</dd></div>
+    {#if e.prisma}<div><dt>Prisma</dt><dd>{e.prisma}</dd></div>{/if}
     <div><dt>Entrada</dt><dd>{formatarDataHora(e.entrada)}</dd></div>
     <div><dt>Saída</dt><dd>{formatarDataHora(data.saida)}</dd></div>
     <div><dt>Permanência</dt><dd>{formatarDuracao(data.minutos)}</dd></div>

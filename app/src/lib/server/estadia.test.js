@@ -202,3 +202,57 @@ describe('RepositorioD1 (CRUD genérico)', () => {
     expect(await repos.clientes.buscar(novo.id)).toBeNull();
   });
 });
+
+describe('Prisma e marca/modelo na entrada (RN12 e RF13) – ambos opcionais', () => {
+  it('sem prisma e sem modelo a entrada segue normalmente', async () => {
+    const e = await servico.registrarEntrada('zzz9z99', 2, { tipo: 'carro' });
+    expect(e).toMatchObject({ prisma: null, modelo: null, status: 'aberta' });
+  });
+
+  it('grava o prisma na estadia e a marca/modelo no veículo avulso novo', async () => {
+    const e = await servico.registrarEntrada('zzz9z99', 2, { tipo: 'carro' }, { prisma: '37', modelo: '  Volkswagen   Gol ' });
+    expect(e).toMatchObject({ prisma: 37, modelo: 'Volkswagen Gol' });
+  });
+
+  it('RN12: recusa prisma que já está em outro veículo do pátio', async () => {
+    // carga inicial: o prisma 12 está no ABC1D23
+    await rejeita(servico.registrarEntrada('ghi7f89', 2, null, { prisma: 12 }), 'RN12');
+    expect((await repos.vagas.buscar(2)).status).toBe('livre');
+  });
+
+  it('RN12: recusa prisma que não é um número de 1 a 9999', async () => {
+    await rejeita(servico.registrarEntrada('ghi7f89', 2, null, { prisma: 'A1' }), 'RN12');
+    await rejeita(servico.registrarEntrada('ghi7f89', 2, null, { prisma: '0' }), 'RN12');
+    await rejeita(servico.registrarEntrada('ghi7f89', 2, null, { prisma: '12345' }), 'RN12');
+  });
+
+  it('RN12: o prisma volta a ficar disponível depois da saída', async () => {
+    await servico.registrarSaida(6, null); // mensalista com o prisma 12 sai
+    const e = await servico.registrarEntrada('ghi7f89', 2, null, { prisma: 12 });
+    expect(e.prisma).toBe(12);
+  });
+
+  it('RN12: o índice único do banco barra o prisma repetido mesmo sem passar pelo serviço', async () => {
+    await expect(repos.estadias.abrir(3, 2, 2, '2026-11-30 12:00:00', 12)).rejects.toThrow(/estadia\.prisma/);
+  });
+
+  it('completa o modelo do avulso que ainda não tem, sem sobrescrever o de quem já tem', async () => {
+    await servico.registrarEntrada('stu9j01', 2, null, { modelo: 'Renault Kwid' });
+    expect((await repos.veiculos.buscarPorPlaca('STU9J01')).modelo).toBe('Renault Kwid');
+    await servico.registrarEntrada('ghi7f89', 3, null, { modelo: 'Outro Modelo' });
+    expect((await repos.veiculos.buscarPorPlaca('GHI7F89')).modelo).toBe('Toyota Corolla');
+  });
+
+  it('entrada rápida do operador repassa prisma e modelo', async () => {
+    const e = await servico.registrarEntradaRapida('zzz9z99', { tipo: 'moto' }, { prisma: 5, modelo: 'Honda Biz 125' });
+    expect(e).toMatchObject({ prisma: 5, modelo: 'Honda Biz 125', tipo_veiculo: 'moto' });
+  });
+
+  it('a saída localiza o veículo pela placa ou pelo número do prisma', async () => {
+    expect((await servico.localizarAberta('12')).placa).toBe('ABC1D23');
+    expect((await servico.localizarAberta('vwx-2k34')).id).toBe(7);
+    await rejeita(servico.localizarAberta('99'), 'RN08');
+    await rejeita(servico.localizarAberta('GHI7F89'), 'RN08');
+    await rejeita(servico.localizarAberta('xx'), 'PLACA');
+  });
+});

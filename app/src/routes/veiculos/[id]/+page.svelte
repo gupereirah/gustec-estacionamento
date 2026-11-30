@@ -1,5 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
+  import CampoModelo from '$lib/components/CampoModelo.svelte';
   import Icone from '$lib/components/Icone.svelte';
   import { formatarCpf } from '$lib/formato.js';
 
@@ -49,10 +50,10 @@
         <span>Placa</span>
         <input class="maiusculo mono" name="placa" value={v.placa ?? ''} required maxlength="8" placeholder="ABC1D23" />
       </label>
-      <label class="campo">
-        <span>Modelo</span>
-        <input name="modelo" value={v.modelo ?? ''} required maxlength="60" placeholder="Ex.: Fiat Argo" />
-      </label>
+      <div class="campo">
+        <span>Marca e modelo</span>
+        <CampoModelo value={v.modelo ?? ''} required />
+      </div>
       <label class="campo">
         <span>Cor <small>· opcional</small></span>
         <input name="cor" value={v.cor ?? ''} maxlength="30" />

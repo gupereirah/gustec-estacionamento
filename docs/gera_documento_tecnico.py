@@ -232,9 +232,20 @@ add(p(
     "<strong>Tela do operador.</strong> O manobrista trabalha de pé, no pátio, e não deve ser "
     "confundido com menus e cadastros. Por isso o perfil Operador enxerga apenas três botões "
     "grandes (Entrada, Saída e Ocorrência). Na entrada ele digita a placa e o sistema indica a "
-    "vaga; na saída o sistema mostra o valor e ele toca na forma de pagamento, podendo conceder "
+    "vaga; o número do prisma e a marca e modelo podem ser informados, mas nunca são exigidos "
+    "(RN12 e RF13); na saída o sistema mostra o valor e ele toca na forma de pagamento, podendo conceder "
     "desconto dentro do seu limite (RN10); a ocorrência registra um fato do pátio (avaria, objeto "
     "esquecido, problema na vaga) para o supervisor tratar (RN11)."
+))
+add(p(
+    "<strong>Prisma e marca e modelo.</strong> O prisma é o número colocado no veículo para "
+    "localizá-lo no pátio. Ele pertence à estadia, e não ao veículo, porque muda a cada visita; "
+    "enquanto a estadia está aberta, o mesmo número não pode estar em outro veículo (RN12), e a "
+    "saída pode ser localizada pela placa ou pelo prisma. Para a marca e o modelo, o sistema "
+    "sugere opções de carro e de moto enquanto o usuário digita (RF13). O catálogo foi importado "
+    "uma única vez da Tabela FIPE, por uma API pública, e fica gravado na aplicação: assim a "
+    "entrada de veículos não depende de um serviço externo. Os dois campos são opcionais, para "
+    "não atrasar o manobrista."
 ))
 add(p(
     "<strong>Fora do escopo:</strong> autenticação de usuários com senha, integração com meios "
@@ -267,7 +278,7 @@ add(tabela([
     ["RF02", "UC02 Manter Veículo", "RN06, RN07", "veiculo", "<code>routes/veiculos</code>, <code>validacao.js</code>"],
     ["RF03", "UC03 Manter Vaga", "RN02", "vaga", "<code>routes/vagas</code>"],
     ["RF04", "UC04 Manter Tarifa", "RN04, RN05", "tarifa", "<code>routes/tarifas</code>"],
-    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03, RN09", "estadia, vaga, veiculo", "<code>routes/estadias/entrada</code>, <code>routes/operador/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
+    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03, RN09, RN12", "estadia, vaga, veiculo", "<code>routes/estadias/entrada</code>, <code>routes/operador/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
     ["RF06", "UC06 Registrar Saída e Cobrar", "RN04, RN05, RN08, RN09, RN10", "estadia, vaga, tarifa", "<code>routes/estadias/[id]/saida</code>, <code>routes/operador/saida</code>, <code>ServicoEstadia.registrarSaida</code>, <code>CalculadoraTarifa</code>"],
     ["RF07", "UC07 Consultar Ocupação", "–", "vaga, estadia", "<code>routes/+page</code>, <code>ServicoEstadia.painelOcupacao</code>"],
     ["RF08", "UC08 Consultar Histórico", "–", "estadia e junções", "<code>routes/estadias</code>"],
@@ -275,6 +286,7 @@ add(tabela([
     ["RF10", "UC10 Abrir Ocorrência", "RN06, RN11", "ocorrencia, estadia", "<code>routes/operador/ocorrencia</code>, <code>ServicoOcorrencia.abrir</code>"],
     ["RF11", "UC11 Tratar Ocorrência", "RN11", "ocorrencia", "<code>routes/ocorrencias</code>, <code>ServicoOcorrencia.resolver</code>"],
     ["RF12", "UC05, UC06 e UC10", "–", "–", "<code>routes/operador</code>, <code>hooks.server.js</code> (rotas por perfil)"],
+    ["RF13", "UC05 e UC02", "–", "veiculo", "<code>catalogo.js</code>, <code>routes/operador/modelos</code>, <code>CampoModelo.svelte</code>"],
 ], [8, 22, 16, 16, 38]))
 
 # --------------------------------------------------------------------- 5. UML
@@ -408,10 +420,10 @@ add(p(
 add(tabela([
     ["Tabela", "Colunas (PK em negrito, FK em itálico)"],
     ["cliente", "<strong>id</strong>, nome, cpf (único), telefone, criado_em"],
-    ["veiculo", "<strong>id</strong>, <em>cliente_id</em> → cliente (opcional), placa (única), modelo (opcional), cor, tipo {carro, moto}, pcd {0, 1}, criado_em"],
+    ["veiculo", "<strong>id</strong>, <em>cliente_id</em> → cliente (opcional), placa (única), modelo (marca e modelo; opcional no avulso), cor, tipo {carro, moto}, pcd {0, 1}, criado_em"],
     ["vaga", "<strong>id</strong>, setor, numero, tipo {carro, moto, pcd}, status {livre, ocupada, manutencao}; único (setor, numero)"],
     ["tarifa", "<strong>id</strong>, tipo_veiculo {carro, moto}, valor_primeira_hora, valor_hora_adicional, valor_diaria, tolerancia_min, vigente_desde, ativa {0, 1}; único (tipo_veiculo, vigente_desde)"],
-    ["estadia", "<strong>id</strong>, <em>veiculo_id</em> → veiculo, <em>vaga_id</em> → vaga, <em>tarifa_id</em> → tarifa, entrada, saida, valor_cobrado, desconto_percentual, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento"],
+    ["estadia", "<strong>id</strong>, <em>veiculo_id</em> → veiculo, <em>vaga_id</em> → vaga, <em>tarifa_id</em> → tarifa, entrada, prisma (opcional), saida, valor_cobrado, desconto_percentual, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento"],
     ["ocorrencia", "<strong>id</strong>, <em>estadia_id</em> → estadia (opcional), placa (opcional), tipo {avaria, objeto, vaga, outro}, descricao, status {aberta, resolvida}, aberta_em, resolvida_em, resolucao"],
 ], [14, 86]))
 add(figura_diagrama("GUSTEC_Modelo_Logico", "Modelo lógico relacional (notação pé de galinha).", 13))
@@ -467,6 +479,7 @@ add(tabela([
     ["RN09", "<code>veiculo.cliente_id</code> opcional: preenchido indica mensalista, nulo indica avulso; a isenção é aplicada na aplicação (<code>estadia.js</code>)"],
     ["RN10", "<code>CHECK (desconto_percentual BETWEEN 0 AND 100)</code>; o limite por perfil é validado na aplicação (<code>regras.js</code> e <code>estadia.js</code>)"],
     ["RN11", "<code>CHECK</code> que amarra <code>ocorrencia.status</code> aos campos <code>resolvida_em</code> e <code>resolucao</code>"],
+    ["RN12", "<code>CHECK (prisma BETWEEN 1 AND 9999)</code> e índice único parcial <code>idx_estadia_prisma_aberta</code> em <code>estadia(prisma) WHERE status = 'aberta' AND prisma IS NOT NULL</code>"],
     ["Tarifa única", "Índice único parcial <code>idx_tarifa_ativa</code>: no máximo uma tarifa ativa por tipo de veículo"],
 ], [16, 84]))
 add("<h3>6.6 Script físico e carga inicial</h3>")
@@ -594,21 +607,22 @@ add(p(
     "As quatro primeiras figuras mostram a tela do operador (manobrista), em formato de celular; "
     "as seguintes mostram as telas do supervisor."
 ))
-add(figura("telas/08_operador.png", "Tela do operador: início com as três ações, entrada de placa sem cadastro, saída com desconto (RN10) e abertura de ocorrência (RF10).", "16cm", False))
+add(figura("telas/08_operador.png", "Tela do operador: início com as três ações, entrada de placa sem cadastro com prisma e marca e modelo opcionais (RN12 e RF13), saída com desconto (RN10) e abertura de ocorrência (RF10).", "16cm", False))
 add(figura("telas/09_ocorrencias.png", "Ocorrências (RF11) na tela do supervisor, com o registro da resolução.", "16cm", False))
-add(figura("telas/01_painel.png", "Painel de ocupação (RF07): indicadores, mapa de vagas por setor e veículos no pátio.", "16cm", False))
-add(figura("telas/02_entrada_avulso.png", "Registro de entrada (RF05) de placa sem cadastro: cliente avulso, tipo do veículo e vagas compatíveis.", "16cm", False))
+add(figura("telas/01_painel.png", "Painel de ocupação (RF07): indicadores, mapa de vagas por setor e veículos no pátio, com o prisma de cada um.", "16cm", False))
+add(figura("telas/02_entrada_avulso.png", "Registro de entrada (RF05) de placa sem cadastro: cliente avulso, tipo do veículo, vagas compatíveis e os campos opcionais de prisma e de marca e modelo, com sugestões (RF13).", "16cm", False))
 add(figura("telas/03_saida_avulso.png", "Registro de saída (RF06) de avulso, com o valor calculado pela tarifa da entrada.", "16cm", False))
 add(figura("telas/04_saida_mensalista.png", "Registro de saída de mensalista: sem cobrança (RN09).", "16cm", False))
 add("<h3>7.7 Testes automatizados</h3>")
 add(p(
-    "O projeto tem 56 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
+    "O projeto tem 72 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
     "cobrem o cálculo da tarifa (incluindo os três casos da carga inicial e os limites de "
     "tolerância e de diária), as validações de placa e CPF e o <code>ServicoEstadia</code>, com a "
     "entrada de avulso de primeira vez, o avulso que retorna e a saída de mensalista sem cobrança, a entrada rápida do operador, o limite de desconto por "
-    "perfil (RN10) e a abertura e resolução de ocorrências (RN11). Os "
+    "perfil (RN10), a abertura e resolução de ocorrências (RN11), o prisma opcional e sem repetição no pátio (RN12) "
+    "e a sugestão de marca e modelo (RF13). Os "
     "testes do serviço rodam contra o <code>schema.sql</code> real, carregado em um SQLite em "
-    "memória, de modo que as restrições do banco (RN01, RN02, RN07 e RN08) também são exercitadas.",
+    "memória, de modo que as restrições do banco (RN01, RN02, RN07, RN08 e RN12) também são exercitadas.",
     "Além disso, os fluxos de entrada, saída, cancelamento, ocorrência e os quatro CRUDs foram exercitados "
     "manualmente com a aplicação em execução no ambiente local do Cloudflare (<code>wrangler "
     "dev</code>), conferindo as mensagens de erro de cada regra de negócio."

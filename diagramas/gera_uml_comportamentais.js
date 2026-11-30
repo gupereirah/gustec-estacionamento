@@ -60,7 +60,7 @@ sequencia({
   participantes: participantes.filter(p => p.k !== 'calc'),
   passos: [
     { de: 'op',   para: 'tela', t: '1. informar placa e vaga', tipo: 'sync' },
-    { de: 'tela', para: 'srv',  t: '2. registrarEntrada(placa, vagaId, avulso?)', tipo: 'sync' },
+    { de: 'tela', para: 'srv',  t: '2. registrarEntrada(placa, vagaId, avulso?, opcionais?)', tipo: 'sync' },
     { de: 'srv',  para: 'repo', t: '3. buscarVeiculoPorPlaca(placa)', tipo: 'sync' },
     { de: 'repo', para: 'db',   t: '4. SELECT * FROM veiculo WHERE placa=?', tipo: 'sync' },
     { de: 'db',   para: 'repo', t: '5. linha | vazio', tipo: 'ret' },

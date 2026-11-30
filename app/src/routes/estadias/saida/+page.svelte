@@ -11,7 +11,7 @@
 <div class="cabecalho">
   <div>
     <h1>Registrar saída</h1>
-    <p class="sub">Digite a placa ou escolha um dos veículos que estão no pátio.</p>
+    <p class="sub">Digite a placa ou o número do prisma, ou escolha um dos veículos que estão no pátio.</p>
   </div>
 </div>
 
@@ -19,7 +19,7 @@
 
 <form class="placa-entrada estreito" method="GET">
   <!-- svelte-ignore a11y_autofocus -->
-  <input name="placa" value={data.placa} required maxlength="8" placeholder="ABC1D23" autocomplete="off" autofocus aria-label="Placa do veículo" />
+  <input name="placa" value={data.placa} required maxlength="8" placeholder="ABC1D23" autocomplete="off" autofocus aria-label="Placa ou número do prisma" />
   <button class="botao"><Icone nome="busca" tamanho={19} /> Buscar</button>
 </form>
 
@@ -38,6 +38,7 @@
         </div>
         <span class="etiqueta {e.cliente_id ? 'mensalista' : 'avulso'}">{e.cliente_id ? 'Mensalista' : 'Avulso'}</span>
         <div class="dado"><small>Vaga</small><span>{e.setor}-{e.numero_vaga}</span></div>
+        <div class="dado"><small>Prisma</small><span>{e.prisma ?? '—'}</span></div>
         <div class="dado"><small>Permanência</small><span>{formatarDuracao(e.minutos)}</span></div>
         <Icone nome="seta" />
       </a>

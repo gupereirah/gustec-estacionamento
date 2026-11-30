@@ -36,3 +36,20 @@ export function numero(form, campo) {
   const bruto = texto(form, campo).replace(/\./g, (m, i, s) => (s.includes(',') ? '' : m)).replace(',', '.');
   return bruto === '' ? NaN : Number(bruto);
 }
+
+/**
+ * RN12: número do prisma, opcional. Vazio → null; inteiro de 1 a 9999 → número;
+ * qualquer outra coisa → NaN (o serviço recusa).
+ */
+export function normalizarPrisma(valor) {
+  const bruto = String(valor ?? '').trim();
+  if (bruto === '') return null;
+  if (!/^\d{1,4}$/.test(bruto) || Number(bruto) === 0) return NaN;
+  return Number(bruto);
+}
+
+/** Marca e modelo, opcional: texto livre de até 60 caracteres; vazio → null. */
+export function normalizarModelo(valor) {
+  const limpo = String(valor ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return limpo === '' ? null : limpo;
+}

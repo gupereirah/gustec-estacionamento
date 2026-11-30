@@ -3,7 +3,7 @@
 
 import { repositorios, traduzirErroBanco } from './db.js';
 import { CalculadoraTarifa } from './tarifa.js';
-import { normalizarPlaca, validarPlaca } from './validacao.js';
+import { normalizarModelo, normalizarPlaca, normalizarPrisma, validarPlaca } from './validacao.js';
 import { LIMITE_DESCONTO, aplicarDesconto, compativelCom, ehMensalista, tiposDeVagaCompativeis } from '../regras.js';
 import { FORMA_PAGAMENTO, paraData, paraSql } from '../formato.js';
 
@@ -53,10 +53,20 @@ export class ServicoEstadia {
    * @param {string} placaDigitada
    * @param {number} vagaId
    * @param {{tipo: 'carro'|'moto', pcd?: boolean}|null} avulso
+   * @param {{prisma?: string|number|null, modelo?: string|null}} opcionais número do prisma (RN12)
+   *        e marca/modelo; nenhum dos dois é exigido para a entrada
    */
-  async registrarEntrada(placaDigitada, vagaId, avulso = null) {
+  async registrarEntrada(placaDigitada, vagaId, avulso = null, opcionais = {}) {
     const placa = normalizarPlaca(placaDigitada);
     if (!validarPlaca(placa)) throw new ErroNegocio('Placa inválida: use AAA0A00 ou AAA0000 (RN06).', 'PLACA');
+
+    const modelo = normalizarModelo(opcionais.modelo);
+    const prisma = normalizarPrisma(opcionais.prisma);
+    if (Number.isNaN(prisma)) throw new ErroNegocio('Prisma inválido: use um número de 1 a 9999 (RN12).', 'RN12');
+    if (prisma !== null) {
+      const emUso = await this.estadias.buscarAbertaPorPrisma(prisma);
+      if (emUso) throw new ErroNegocio(`O prisma ${prisma} já está no veículo ${emUso.placa} (RN12).`, 'RN12');
+    }
 
     let veiculo = await this.veiculos.buscarPorPlaca(placa);
     const novoAvulso = !veiculo;
@@ -82,8 +92,9 @@ export class ServicoEstadia {
     let id;
     try {
       // só depois de todas as validações o avulso é gravado
-      if (novoAvulso) veiculo = await this.veiculos.registrarAvulso(placa, veiculo.tipo, veiculo.pcd);
-      id = await this.estadias.abrir(veiculo.id, vaga.id, tarifa.id, paraSql(this.relogio()));
+      if (novoAvulso) veiculo = await this.veiculos.registrarAvulso(placa, veiculo.tipo, veiculo.pcd, modelo);
+      else if (modelo && !veiculo.modelo) await this.veiculos.definirModelo(veiculo.id, modelo);
+      id = await this.estadias.abrir(veiculo.id, vaga.id, tarifa.id, paraSql(this.relogio()), prisma);
     } catch (e) {
       // concorrência: os índices únicos do banco são a última barreira
       throw new ErroNegocio(traduzirErroBanco(e), 'CONCORRENCIA');
@@ -96,7 +107,7 @@ export class ServicoEstadia {
    * Entrada do operador (manobrista): ele só informa a placa (e o tipo, se for a primeira
    * vez de um avulso) e o sistema escolhe a primeira vaga livre compatível (RN02 e RN03).
    */
-  async registrarEntradaRapida(placaDigitada, avulso = null) {
+  async registrarEntradaRapida(placaDigitada, avulso = null, opcionais = {}) {
     const { placa, veiculo, vagas, jaEstacionado } = await this.prepararEntrada(placaDigitada);
     if (jaEstacionado) throw new ErroNegocio(`O veículo ${placa} já possui uma estadia aberta (RN01).`, 'RN01');
     if (!veiculo && (!avulso || !['carro', 'moto'].includes(avulso.tipo))) {
@@ -105,7 +116,25 @@ export class ServicoEstadia {
     const perfilVeiculo = veiculo ?? { tipo: avulso.tipo, pcd: avulso.tipo === 'carro' && avulso.pcd };
     const vaga = vagas.find((v) => compativelCom(perfilVeiculo, v));
     if (!vaga) throw new ErroNegocio('Não há vaga livre compatível com este veículo (RN02 e RN03).', 'SEM_VAGA');
-    return this.registrarEntrada(placa, vaga.id, avulso);
+    return this.registrarEntrada(placa, vaga.id, avulso, opcionais);
+  }
+
+  /**
+   * Localiza a estadia aberta para a saída. Aceita a placa ou o número do prisma (RN12):
+   * só algarismos é prisma, pois toda placa começa por letras.
+   */
+  async localizarAberta(texto) {
+    const digitado = String(texto ?? '').trim();
+    if (/^\d{1,4}$/.test(digitado)) {
+      const estadia = await this.estadias.buscarAbertaPorPrisma(Number(digitado));
+      if (!estadia) throw new ErroNegocio(`Nenhum veículo do pátio está com o prisma ${Number(digitado)}.`, 'RN08');
+      return estadia;
+    }
+    const placa = normalizarPlaca(digitado);
+    if (!validarPlaca(placa)) throw new ErroNegocio('Placa inválida: use AAA0A00 ou AAA0000 (RN06).', 'PLACA');
+    const estadia = await this.estadias.buscarAberta(placa);
+    if (!estadia) throw new ErroNegocio(`O veículo ${placa} não possui estadia aberta (RN08).`, 'RN08');
+    return estadia;
   }
 
   /** Estadia aberta + valor calculado neste instante (tela de confirmação da saída). */

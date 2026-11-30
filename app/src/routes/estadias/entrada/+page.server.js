@@ -31,13 +31,15 @@ export const actions = {
     const servico = new ServicoEstadia(obterDb(platform));
     let estadia;
     try {
-      estadia = await servico.registrarEntrada(placa, vagaId, avulso);
+      // prisma (RN12) e marca/modelo (RF13) são opcionais
+      estadia = await servico.registrarEntrada(placa, vagaId, avulso, { prisma: form.get('prisma'), modelo: form.get('modelo') });
     } catch (e) {
       if (e instanceof ErroNegocio) return fail(400, { erro: e.message });
       throw e;
     }
     const quem = estadia.cliente_id ? 'mensalista' : 'avulso';
-    const msg = `Entrada registrada: ${estadia.placa} (${quem}) na vaga ${estadia.setor}-${estadia.numero_vaga}.`;
+    const prisma = estadia.prisma ? `, prisma ${estadia.prisma}` : '';
+    const msg = `Entrada registrada: ${estadia.placa} (${quem}) na vaga ${estadia.setor}-${estadia.numero_vaga}${prisma}.`;
     redirect(303, `/?ok=${encodeURIComponent(msg)}`);
   }
 };

@@ -19,6 +19,7 @@ export async function load({ platform, url }) {
         conhecido: Boolean(c.veiculo),
         mensalista: Boolean(c.veiculo?.cliente_id),
         cliente: c.veiculo?.cliente ?? null,
+        modelo: c.veiculo?.modelo ?? null,
         jaEstacionado: c.jaEstacionado,
         vaga: vaga ? `${vaga.setor}-${vaga.numero}` : null,
         // placa nova: quais tipos ainda têm vaga
@@ -44,12 +45,17 @@ export const actions = {
 
     let estadia;
     try {
-      estadia = await new ServicoEstadia(obterDb(platform)).registrarEntradaRapida(String(form.get('placa') ?? ''), avulso);
+      // prisma (RN12) e marca/modelo (RF13) são opcionais: em branco, a entrada segue igual
+      estadia = await new ServicoEstadia(obterDb(platform)).registrarEntradaRapida(String(form.get('placa') ?? ''), avulso, {
+        prisma: form.get('prisma'),
+        modelo: form.get('modelo')
+      });
     } catch (e) {
-      if (e instanceof ErroNegocio) return fail(400, { erro: e.message });
+      if (e instanceof ErroNegocio) return fail(400, { erro: e.message, prisma: String(form.get('prisma') ?? ''), modelo: String(form.get('modelo') ?? '') });
       throw e;
     }
-    const msg = `${estadia.placa} entrou. Estacione na vaga ${estadia.setor}-${estadia.numero_vaga}.`;
+    const prisma = estadia.prisma ? ` Prisma ${estadia.prisma}.` : '';
+    const msg = `${estadia.placa} entrou. Estacione na vaga ${estadia.setor}-${estadia.numero_vaga}.${prisma}`;
     redirect(303, `/operador?ok=${encodeURIComponent(msg)}`);
   }
 };

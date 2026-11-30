@@ -40,3 +40,22 @@ describe('numero', () => {
     expect(numero(form('abc'), 'x')).toBeNaN();
   });
 });
+
+describe('normalizarPrisma e normalizarModelo (opcionais da entrada)', () => {
+  it('prisma vazio é nulo, válido vira número e inválido vira NaN', async () => {
+    const { normalizarPrisma } = await import('./validacao.js');
+    expect(normalizarPrisma('')).toBeNull();
+    expect(normalizarPrisma(null)).toBeNull();
+    expect(normalizarPrisma(' 42 ')).toBe(42);
+    expect(normalizarPrisma('0')).toBeNaN();
+    expect(normalizarPrisma('1a')).toBeNaN();
+    expect(normalizarPrisma('10000')).toBeNaN();
+  });
+
+  it('modelo vazio é nulo; espaços são reduzidos e o texto é limitado a 60 caracteres', async () => {
+    const { normalizarModelo } = await import('./validacao.js');
+    expect(normalizarModelo('   ')).toBeNull();
+    expect(normalizarModelo(' Fiat   Argo ')).toBe('Fiat Argo');
+    expect(normalizarModelo('x'.repeat(80))).toHaveLength(60);
+  });
+});

@@ -93,6 +93,7 @@
         </div>
         <span class="etiqueta {e.cliente_id ? 'mensalista' : 'avulso'}">{e.cliente_id ? 'Mensalista' : 'Avulso'}</span>
         <div class="dado"><small>Vaga</small><span>{e.setor}-{e.numero_vaga}</span></div>
+        <div class="dado"><small>Prisma</small><span>{e.prisma ?? '—'}</span></div>
         <div class="dado"><small>Entrada</small><span>{formatarDataHora(e.entrada)}</span></div>
         <div class="dado"><small>Permanência</small><span>{formatarDuracao(e.minutos)}</span></div>
         <div class="acoes">
