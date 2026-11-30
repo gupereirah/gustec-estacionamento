@@ -1,0 +1,17 @@
+# SGE – Sistema de Gestão de Estacionamento
+# Worker SvelteKit (adapter-cloudflare) + banco D1
+name = "sge-estacionamento"
+main = ".svelte-kit/cloudflare/_worker.js"
+compatibility_date = "2026-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".svelte-kit/cloudflare"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sge"
+# Substituir pelo id gerado por `wrangler d1 create sge` na conta pessoal.
+# Para desenvolvimento local (`wrangler d1 execute --local` / `vite dev`) o valor abaixo basta.
+database_id = "00000000-0000-0000-0000-000000000000"

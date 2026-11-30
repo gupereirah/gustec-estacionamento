@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net" agent="lib_uml_comport.js" version="24.0.0" type="device">
+  <diagram name="SGE – Diagrama de Atividades: Registrar Saída e Cobrar" id="ativ">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="448" y="60" width="24" height="24" as="geometry"/></mxCell>
+        <mxCell id="3" value="Informar placa e<br>forma de pagamento" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="110" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="4" value="Buscar estadia aberta<br>do veículo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="190" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="5" value="estadia encontrada?" style="rhombus;whiteSpace=wrap;html=1;labelPosition=center;verticalLabelPosition=top;verticalAlign=bottom;" vertex="1" parent="1"><mxGeometry x="438" y="270" width="44" height="44" as="geometry"/></mxCell>
+        <mxCell id="6" value="Exibir erro: veículo sem<br>estadia aberta (RN08)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="60" y="268" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="7" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="146" y="360" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="8" value="Calcular minutos de<br>permanência (agora − entrada)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="350" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="9" value="minutos ≤ tolerância?" style="rhombus;whiteSpace=wrap;html=1;labelPosition=center;verticalLabelPosition=top;verticalAlign=bottom;" vertex="1" parent="1"><mxGeometry x="438" y="430" width="44" height="44" as="geometry"/></mxCell>
+        <mxCell id="10" value="Valor = 0,00<br>(isenção RN04)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="60" y="500" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="11" value="Cobrar primeira hora integral" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="510" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="12" value="Cobrar cada hora adicional<br>iniciada" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="590" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="13" value="Aplicar teto da diária<br>a cada período de 24 h (RN05)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="670" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="14" value="" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="438" y="750" width="44" height="44" as="geometry"/></mxCell>
+        <mxCell id="15" value="" style="shape=line;html=1;strokeWidth=8;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="260" y="830" width="420" height="8" as="geometry"/></mxCell>
+        <mxCell id="16" value="Fechar estadia: gravar saída,<br>valor e forma de pagamento" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="150" y="870" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="17" value="Liberar vaga<br>(status = livre)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="570" y="870" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="18" value="" style="shape=line;html=1;strokeWidth=8;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="260" y="960" width="420" height="8" as="geometry"/></mxCell>
+        <mxCell id="19" value="Emitir recibo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fontSize=11;" vertex="1" parent="1"><mxGeometry x="360" y="1000" width="200" height="50" as="geometry"/></mxCell>
+        <mxCell id="20" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="446" y="1090" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="21" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="2" target="3"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="22" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="23" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="24" value="[não]" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="25" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="26" value="[sim]" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="5" target="8"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="27" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="8" target="9"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="28" value="[sim]" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="9" target="10"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="29" value="[não]" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="9" target="11"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="30" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="11" target="12"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="31" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="12" target="13"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="32" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="13" target="14"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="33" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="10" target="14"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="772"/></Array></mxGeometry></mxCell>
+        <mxCell id="34" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="14" target="15"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="35" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="15" target="16"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="834"/></Array></mxGeometry></mxCell>
+        <mxCell id="36" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="15" target="17"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="650" y="834"/></Array></mxGeometry></mxCell>
+        <mxCell id="37" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="16" target="18"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="964"/></Array></mxGeometry></mxCell>
+        <mxCell id="38" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="17" target="18"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="650" y="964"/></Array></mxGeometry></mxCell>
+        <mxCell id="39" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="18" target="19"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="40" value="" style="html=1;endArrow=block;endFill=1;edgeStyle=none;fontStyle=2;fontSize=11;" edge="1" parent="1" source="19" target="20"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="1150" viewBox="0 0 1150 1150" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="um" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto" markerUnits="userSpaceOnUse"><line x1="8" y1="2" x2="8" y2="18" stroke="#000" stroke-width="1.5"/></marker>
+<marker id="muitos" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M4,10 L18,2 M4,10 L18,18 M4,10 L18,10" fill="none" stroke="#000" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1150" height="1150" fill="#fff"/>
+<g transform="translate(0, 250)">
+<text x="575" y="30" text-anchor="middle" font-size="17" font-weight="bold">SGE – Modelo Lógico Relacional (3FN)</text>
+<text x="575" y="640" text-anchor="middle" font-size="11" fill="#555">PK sublinhada; FK em itálico. Notação pé-de-galinha: | um, ⟨ muitos.</text>
+<line x1="250.0" y1="183.4" x2="330.0" y2="184.9" stroke="#000" stroke-width="1.5" marker-start="url(#um)" marker-end="url(#muitos)"/>
+<text x="278.2" y="175.9" text-anchor="middle" font-size="11.5" font-weight="bold">1</text>
+<text x="302.2" y="176.4" text-anchor="middle" font-size="11.5" font-weight="bold">N</text>
+<line x1="560.0" y1="182.7" x2="660.0" y2="178.9" stroke="#000" stroke-width="1.5" marker-start="url(#um)" marker-end="url(#muitos)"/>
+<text x="587.5" y="173.6" text-anchor="middle" font-size="11.5" font-weight="bold">1</text>
+<text x="631.6" y="172.0" text-anchor="middle" font-size="11.5" font-weight="bold">N</text>
+<line x1="778.5" y1="400.0" x2="784.7" y2="278.0" stroke="#000" stroke-width="1.5" marker-start="url(#um)" marker-end="url(#muitos)"/>
+<text x="768.0" y="375.4" text-anchor="middle" font-size="11.5" font-weight="bold">1</text>
+<text x="771.3" y="309.4" text-anchor="middle" font-size="11.5" font-weight="bold">N</text>
+<line x1="554.5" y1="380.0" x2="671.1" y2="278.0" stroke="#000" stroke-width="1.5" marker-start="url(#um)" marker-end="url(#muitos)"/>
+<text x="567.6" y="356.5" text-anchor="middle" font-size="11.5" font-weight="bold">1</text>
+<text x="642.1" y="291.4" text-anchor="middle" font-size="11.5" font-weight="bold">N</text>
+<rect x="40" y="120" width="210" height="123" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="40" y="120" width="210" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="145" y="138" text-anchor="middle" font-size="13" font-weight="bold">cliente</text>
+<text x="48" y="162" font-size="11.5" font-weight="bold" text-decoration="underline">id : INTEGER</text>
+<text x="48" y="179" font-size="11.5">nome : TEXT</text>
+<text x="48" y="196" font-size="11.5">cpf : TEXT  UNIQUE</text>
+<text x="48" y="213" font-size="11.5">telefone : TEXT</text>
+<text x="48" y="230" font-size="11.5">criado_em : TEXT</text>
+<rect x="330" y="100" width="230" height="174" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="330" y="100" width="230" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="445" y="118" text-anchor="middle" font-size="13" font-weight="bold">veiculo</text>
+<text x="338" y="142" font-size="11.5" font-weight="bold" text-decoration="underline">id : INTEGER</text>
+<text x="338" y="159" font-size="11.5" font-style="italic">cliente_id : INTEGER</text>
+<text x="338" y="176" font-size="11.5">placa : TEXT  UNIQUE</text>
+<text x="338" y="193" font-size="11.5">modelo : TEXT</text>
+<text x="338" y="210" font-size="11.5">cor : TEXT</text>
+<text x="338" y="227" font-size="11.5">tipo : TEXT  (carro|moto)</text>
+<text x="338" y="244" font-size="11.5">pcd : INTEGER (0|1)</text>
+<text x="338" y="261" font-size="11.5">criado_em : TEXT</text>
+<rect x="660" y="70" width="260" height="208" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="660" y="70" width="260" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="790" y="88" text-anchor="middle" font-size="13" font-weight="bold">estadia</text>
+<text x="668" y="112" font-size="11.5" font-weight="bold" text-decoration="underline">id : INTEGER</text>
+<text x="668" y="129" font-size="11.5" font-style="italic">veiculo_id : INTEGER</text>
+<text x="668" y="146" font-size="11.5" font-style="italic">vaga_id : INTEGER</text>
+<text x="668" y="163" font-size="11.5" font-style="italic">tarifa_id : INTEGER</text>
+<text x="668" y="180" font-size="11.5">entrada : TEXT</text>
+<text x="668" y="197" font-size="11.5">saida : TEXT  NULL</text>
+<text x="668" y="214" font-size="11.5">valor_cobrado : REAL  NULL</text>
+<text x="668" y="231" font-size="11.5">forma_pagamento : TEXT  NULL</text>
+<text x="668" y="248" font-size="11.5">status : TEXT</text>
+<text x="668" y="265" font-size="11.5">motivo_cancelamento : TEXT  NULL</text>
+<rect x="660" y="400" width="230" height="140" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="660" y="400" width="230" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="775" y="418" text-anchor="middle" font-size="13" font-weight="bold">vaga</text>
+<text x="668" y="442" font-size="11.5" font-weight="bold" text-decoration="underline">id : INTEGER</text>
+<text x="668" y="459" font-size="11.5">setor : TEXT</text>
+<text x="668" y="476" font-size="11.5">numero : INTEGER</text>
+<text x="668" y="493" font-size="11.5">tipo : TEXT  (carro|moto|pcd)</text>
+<text x="668" y="510" font-size="11.5">status : TEXT</text>
+<text x="668" y="527" font-size="11.5">UNIQUE (setor, numero)</text>
+<rect x="330" y="380" width="250" height="174" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="330" y="380" width="250" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="455" y="398" text-anchor="middle" font-size="13" font-weight="bold">tarifa</text>
+<text x="338" y="422" font-size="11.5" font-weight="bold" text-decoration="underline">id : INTEGER</text>
+<text x="338" y="439" font-size="11.5">tipo_veiculo : TEXT  (carro|moto)</text>
+<text x="338" y="456" font-size="11.5">valor_primeira_hora : REAL</text>
+<text x="338" y="473" font-size="11.5">valor_hora_adicional : REAL</text>
+<text x="338" y="490" font-size="11.5">valor_diaria : REAL</text>
+<text x="338" y="507" font-size="11.5">tolerancia_min : INTEGER</text>
+<text x="338" y="524" font-size="11.5">vigente_desde : TEXT</text>
+<text x="338" y="541" font-size="11.5">ativa : INTEGER (0|1)</text>
+</g>
+</svg>

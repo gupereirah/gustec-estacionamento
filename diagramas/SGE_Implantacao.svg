@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1250" viewBox="0 0 1250 1250" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="cheia" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,6 L0,12 z" fill="#000"/></marker>
+<marker id="aberta" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#000" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1250" height="1250" fill="#fff"/>
+<g transform="translate(0, 220)">
+<text x="625" y="30" text-anchor="middle" font-size="17" font-weight="bold">SGE – Diagrama de Implantação</text>
+<text x="625" y="800" text-anchor="middle" font-size="11" fill="#555">Aplicação SvelteKit publicada como Worker na borda do Cloudflare, com persistência no D1 (SQLite gerenciado).</text>
+<line x1="360.0" y1="290.0" x2="470.0" y2="290.0" stroke="#000" stroke-width="1.5"/>
+<text x="415.0" y="260.0" text-anchor="middle" font-size="11" font-style="italic">HTTPS (TLS 1.3)</text>
+<text x="415.0" y="274.0" text-anchor="middle" font-size="11" font-style="italic">requisições e form actions</text>
+<line x1="810.0" y1="288.0" x2="920.0" y2="286.6" stroke="#000" stroke-width="1.5"/>
+<text x="864.9" y="257.3" text-anchor="middle" font-size="11" font-style="italic">binding platform.env.DB</text>
+<text x="864.9" y="271.3" text-anchor="middle" font-size="11" font-style="italic">API D1 (SQL parametrizado)</text>
+<line x1="640.0" y1="600.0" x2="640.0" y2="480.0" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
+<text x="718.0" y="540.0" text-anchor="middle" font-size="11" font-style="italic">«deploy» wrangler</text>
+<line x1="728.2" y1="600.0" x2="925.3" y2="410.0" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
+<text x="878.4" y="506.4" text-anchor="middle" font-size="11" font-style="italic">«deploy» schema.sql</text>
+<polygon points="60,140 72,128 372,128 372,428 360,440 60,440" fill="#D9E2EC" stroke="#000" stroke-width="1.5"/>
+<rect x="60" y="140" width="300" height="300" fill="#F3F6F9" stroke="#000" stroke-width="1.5"/>
+<line x1="360" y1="140" x2="372" y2="128" stroke="#000" stroke-width="1.5"/>
+<text x="210" y="156" text-anchor="middle" font-size="10.5">«device»</text>
+<text x="210" y="172" text-anchor="middle" font-size="12.5" font-weight="bold">Computador do Operador</text>
+<rect x="72" y="186" width="276" height="55" fill="#E8EEF5" stroke="#000" stroke-width="1.2" rx="4"/>
+<text x="210" y="200" text-anchor="middle" font-size="10">«executionEnvironment»</text>
+<text x="210" y="214" text-anchor="middle" font-size="11.5" font-weight="bold">Navegador Web</text>
+<text x="210" y="229" text-anchor="middle" font-size="10.5">Chrome / Firefox / Safari</text>
+<rect x="72" y="249" width="276" height="70" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+<path d="M330,253 h10 l6,6 v12 h-16 z M340,253 v6 h6" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="210" y="263" text-anchor="middle" font-size="10">«artifact»</text>
+<text x="210" y="277" text-anchor="middle" font-size="11.5" font-weight="bold">Páginas SGE</text>
+<text x="210" y="292" text-anchor="middle" font-size="10.5">HTML + CSS + JS (Svelte)</text>
+<text x="210" y="307" text-anchor="middle" font-size="10.5">renderizadas no servidor</text>
+<polygon points="470,100 482,88 822,88 822,468 810,480 470,480" fill="#D9E2EC" stroke="#000" stroke-width="1.5"/>
+<rect x="470" y="100" width="340" height="380" fill="#F3F6F9" stroke="#000" stroke-width="1.5"/>
+<line x1="810" y1="100" x2="822" y2="88" stroke="#000" stroke-width="1.5"/>
+<text x="640" y="116" text-anchor="middle" font-size="10.5">«node»</text>
+<text x="640" y="132" text-anchor="middle" font-size="12.5" font-weight="bold">Cloudflare Edge (Workers)</text>
+<rect x="482" y="146" width="316" height="55" fill="#E8EEF5" stroke="#000" stroke-width="1.2" rx="4"/>
+<text x="640" y="160" text-anchor="middle" font-size="10">«executionEnvironment»</text>
+<text x="640" y="174" text-anchor="middle" font-size="11.5" font-weight="bold">Workers Runtime (V8)</text>
+<text x="640" y="189" text-anchor="middle" font-size="10.5">isolates sem servidor</text>
+<rect x="482" y="209" width="316" height="100" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+<path d="M780,213 h10 l6,6 v12 h-16 z M790,213 v6 h6" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="640" y="223" text-anchor="middle" font-size="10">«artifact»</text>
+<text x="640" y="237" text-anchor="middle" font-size="11.5" font-weight="bold">sge-worker</text>
+<text x="640" y="252" text-anchor="middle" font-size="10.5">SvelteKit + adapter-cloudflare</text>
+<text x="640" y="267" text-anchor="middle" font-size="10.5">rotas /clientes /veiculos</text>
+<text x="640" y="282" text-anchor="middle" font-size="10.5">/vagas /tarifas /estadias</text>
+<text x="640" y="297" text-anchor="middle" font-size="10.5">lib/server: tarifa.js, db.js</text>
+<polygon points="920,160 932,148 1202,148 1202,398 1190,410 920,410" fill="#D9E2EC" stroke="#000" stroke-width="1.5"/>
+<rect x="920" y="160" width="270" height="250" fill="#F3F6F9" stroke="#000" stroke-width="1.5"/>
+<line x1="1190" y1="160" x2="1202" y2="148" stroke="#000" stroke-width="1.5"/>
+<text x="1055" y="176" text-anchor="middle" font-size="10.5">«node»</text>
+<text x="1055" y="192" text-anchor="middle" font-size="12.5" font-weight="bold">Cloudflare D1</text>
+<rect x="932" y="206" width="246" height="85" fill="#E8EEF5" stroke="#000" stroke-width="1.2" rx="4"/>
+<text x="1055" y="220" text-anchor="middle" font-size="10">«database»</text>
+<text x="1055" y="234" text-anchor="middle" font-size="11.5" font-weight="bold">sge (SQLite)</text>
+<text x="1055" y="249" text-anchor="middle" font-size="10.5">cliente, veiculo, vaga,</text>
+<text x="1055" y="264" text-anchor="middle" font-size="10.5">tarifa, estadia</text>
+<text x="1055" y="279" text-anchor="middle" font-size="10.5">schema.sql (DDL + DML)</text>
+<polygon points="470,600 482,588 822,588 822,758 810,770 470,770" fill="#D9E2EC" stroke="#000" stroke-width="1.5"/>
+<rect x="470" y="600" width="340" height="170" fill="#F3F6F9" stroke="#000" stroke-width="1.5"/>
+<line x1="810" y1="600" x2="822" y2="588" stroke="#000" stroke-width="1.5"/>
+<text x="640" y="616" text-anchor="middle" font-size="10.5">«device»</text>
+<text x="640" y="632" text-anchor="middle" font-size="12.5" font-weight="bold">Estação de Desenvolvimento</text>
+<rect x="482" y="646" width="316" height="55" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+<path d="M780,650 h10 l6,6 v12 h-16 z M790,650 v6 h6" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="640" y="660" text-anchor="middle" font-size="10">«artifact»</text>
+<text x="640" y="674" text-anchor="middle" font-size="11.5" font-weight="bold">Repositório Git (GitHub)</text>
+<text x="640" y="689" text-anchor="middle" font-size="10.5">wrangler deploy / wrangler d1 execute</text>
+</g></svg>

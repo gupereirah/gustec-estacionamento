@@ -1,0 +1,20 @@
+# dependências e artefatos de build
+node_modules/
+.svelte-kit/
+.wrangler/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# arquivos gerados (o PDF e o zip são recriados pelos scripts)
+SGE_codigo_fonte.zip
+docs/documento_tecnico.html
+docs/figuras/
+
+# anotações pessoais e material que não é meu para publicar
+ANDAMENTO.md
+docs/roteiro_arguicao.md
+docs/edital_A3.pdf
+A3_Proposta_de_Tema_SGE.docx

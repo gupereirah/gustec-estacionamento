@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1250" viewBox="0 0 1250 1250" font-family="Helvetica, Arial, sans-serif">
+<defs>
+<marker id="cheia" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,6 L0,12 z" fill="#000"/></marker>
+<marker id="aberta" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#000" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1250" height="1250" fill="#fff"/>
+<g transform="translate(0, 0)">
+<text x="625" y="30" text-anchor="middle" font-size="17" font-weight="bold">SGE – Diagrama de Atividades: Registrar Saída e Cobrar</text>
+<text x="625" y="1235" text-anchor="middle" font-size="11" fill="#555">Desvios condicionais para RN08 e RN04; barra de divisão/junção para fechar a estadia e liberar a vaga em paralelo.</text>
+<polyline points="460.0,84.0 460.0,110.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,160.0 460.0,190.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,240.0 460.0,270.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="438.1,292.1 260.0,292.7" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<text x="349.03654485049833" y="284.3698781838317" text-anchor="middle" font-size="11" font-style="italic">[não]</text>
+<polyline points="160.0,318.0 160.0,360.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,314.0 460.0,350.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<text x="482" y="336" text-anchor="middle" font-size="11" font-style="italic">[sim]</text>
+<polyline points="460.0,400.0 460.0,430.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="442.3,456.3 260.0,500.7" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<text x="351.15281501340485" y="470.48614834673816" text-anchor="middle" font-size="11" font-style="italic">[sim]</text>
+<polyline points="460.0,474.0 460.0,510.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<text x="482" y="496" text-anchor="middle" font-size="11" font-style="italic">[não]</text>
+<polyline points="460.0,560.0 460.0,590.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,640.0 460.0,670.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,720.0 460.0,750.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="160.0,550.0 160.0,772.0 438.0,772.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="463.1,790.9 469.4,830.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="260.0,834.0 290.0,834.0 266.4,870.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="680.0,834.0 650.0,834.0 661.8,870.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="264.5,920.0 290.0,964.0 260.0,964.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="662.8,920.0 650.0,964.0 680.0,964.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="469.3,968.0 464.1,1000.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<polyline points="460.0,1050.0 460.0,1090.0" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#cheia)"/>
+<circle cx="460" cy="72" r="12" fill="#000"/>
+<rect x="360" y="110" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="131.5" text-anchor="middle" font-size="11.5">Informar placa e</text>
+<text x="460" y="146.5" text-anchor="middle" font-size="11.5">forma de pagamento</text>
+<rect x="360" y="190" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="211.5" text-anchor="middle" font-size="11.5">Buscar estadia aberta</text>
+<text x="460" y="226.5" text-anchor="middle" font-size="11.5">do veículo</text>
+<polygon points="460,270 482,292 460,314 438,292" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="590" y="284" text-anchor="middle" font-size="11" font-weight="bold">estadia encontrada?</text>
+<rect x="60" y="268" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="160" y="289.5" text-anchor="middle" font-size="11.5">Exibir erro: veículo sem</text>
+<text x="160" y="304.5" text-anchor="middle" font-size="11.5">estadia aberta (RN08)</text>
+<circle cx="160" cy="374" r="14" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="160" cy="374" r="9" fill="#000"/>
+<rect x="360" y="350" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="371.5" text-anchor="middle" font-size="11.5">Calcular minutos de</text>
+<text x="460" y="386.5" text-anchor="middle" font-size="11.5">permanência (agora − entrada)</text>
+<polygon points="460,430 482,452 460,474 438,452" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="595" y="444" text-anchor="middle" font-size="11" font-weight="bold">minutos ≤ tolerância?</text>
+<rect x="60" y="500" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="160" y="521.5" text-anchor="middle" font-size="11.5">Valor = 0,00</text>
+<text x="160" y="536.5" text-anchor="middle" font-size="11.5">(isenção RN04)</text>
+<rect x="360" y="510" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="539" text-anchor="middle" font-size="11.5">Cobrar primeira hora integral</text>
+<rect x="360" y="590" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="611.5" text-anchor="middle" font-size="11.5">Cobrar cada hora adicional</text>
+<text x="460" y="626.5" text-anchor="middle" font-size="11.5">iniciada</text>
+<rect x="360" y="670" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="691.5" text-anchor="middle" font-size="11.5">Aplicar teto da diária</text>
+<text x="460" y="706.5" text-anchor="middle" font-size="11.5">a cada período de 24 h (RN05)</text>
+<polygon points="460,750 482,772 460,794 438,772" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="260" y="830" width="420" height="8" fill="#000"/>
+<rect x="150" y="870" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="250" y="891.5" text-anchor="middle" font-size="11.5">Fechar estadia: gravar saída,</text>
+<text x="250" y="906.5" text-anchor="middle" font-size="11.5">valor e forma de pagamento</text>
+<rect x="570" y="870" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="670" y="891.5" text-anchor="middle" font-size="11.5">Liberar vaga</text>
+<text x="670" y="906.5" text-anchor="middle" font-size="11.5">(status = livre)</text>
+<rect x="260" y="960" width="420" height="8" fill="#000"/>
+<rect x="360" y="1000" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="460" y="1029" text-anchor="middle" font-size="11.5">Emitir recibo</text>
+<circle cx="460" cy="1104" r="14" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="460" cy="1104" r="9" fill="#000"/>
+</g></svg>
