@@ -21,6 +21,7 @@ compatíveis, calcula o valor pela tabela de tarifas e mantém o histórico de e
 | `diagramas/` | Diagramas UML e de dados em `.drawio`, `.svg` e `.png` |
 | `docs/requisitos.md` | Catálogo de requisitos (RF, RNF, RN) e casos de uso |
 | `docs/modelo_dados.md` | Justificativa do SGBD, modelo lógico e prova de 3FN |
+| `entrega/` | Os arquivos enviados na A3: Documento Técnico (PDF) e cópia do script SQL |
 
 ## Como executar
 

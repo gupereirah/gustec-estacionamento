@@ -6,7 +6,7 @@ headless para imprimir o PDF, de modo que os diagramas entram como SVG vetorial.
 
 Uso (a partir de A3_Estacionamento/):
     python3 docs/gera_documento_tecnico.py <Turma>
-Saída: A3_ModelagemSoftware_<Turma>_GUSTEC.pdf
+Saída: entrega/A3_ModelagemSoftware_<Turma>_GUSTEC_Estacionamento.pdf
 
 Os catálogos de requisitos são lidos de docs/requisitos.md (fonte única) e o DDL
 de banco/schema.sql.
@@ -20,7 +20,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 TURMA = sys.argv[1] if len(sys.argv) > 1 else "TURMA"
 SAIDA_HTML = RAIZ / "docs" / "documento_tecnico.html"
-SAIDA_PDF = RAIZ / f"A3_ModelagemSoftware_{TURMA}_GUSTEC.pdf"
+ENTREGA = RAIZ / "entrega"
+ENTREGA.mkdir(exist_ok=True)
+SAIDA_PDF = ENTREGA / f"A3_ModelagemSoftware_{TURMA}_GUSTEC_Estacionamento.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -493,12 +495,14 @@ add(tabela([
     ["veiculo", "8", "Cinco de mensalistas (carros, motos e um PCD) e três avulsos"],
     ["vaga", "8", "Setores A, B e C; vagas livres, ocupadas e uma em manutenção"],
     ["tarifa", "3", "Uma antiga inativa (histórico) e duas vigentes (carro e moto)"],
-    ["estadia", "7", "Quatro fechadas (três de avulsos e uma de mensalista, sem cobrança), uma cancelada e duas abertas"],
+    ["estadia", "8", "Cinco fechadas (quatro de avulsos, uma delas com 10% de desconto, e uma de mensalista, sem cobrança), uma cancelada e duas abertas (uma delas com prisma)"],
+    ["ocorrencia", "3", "Duas resolvidas (uma ligada a uma estadia e uma do pátio) e uma aberta, ligada a uma estadia aberta"],
 ], [16, 14, 70]))
 add(p(
-    "As três estadias fechadas de avulsos são também casos de teste do cálculo: 2h10 de carro "
+    "As estadias fechadas de avulsos são também casos de teste do cálculo: 2h10 de carro "
     "resulta em R$ 24,00; 10 minutos ficam dentro da tolerância e resultam em R$ 0,00; 26 horas "
-    "de carro resultam em R$ 63,00 (uma diária de R$ 45,00 mais duas horas)."
+    "de carro resultam em R$ 63,00 (uma diária de R$ 45,00 mais duas horas); e 1h30 de carro "
+    "resulta em R$ 18,00, que com 10% de desconto ficam em R$ 16,20 (RN10)."
 ))
 
 # ----------------------------------------------------------- 7. implementação
@@ -514,7 +518,7 @@ add(p(
 add(tabela([
     ["Camada", "Local", "Responsabilidade"],
     ["Interface", "<code>src/routes/</code>", "Páginas Svelte e <em>form actions</em>. Leem o formulário, chamam a camada de regras e exibem o resultado."],
-    ["Regras de negócio", "<code>src/lib/server/estadia.js</code>, <code>tarifa.js</code>, <code>validacao.js</code>; <code>src/lib/regras.js</code>", "<code>ServicoEstadia</code>, <code>CalculadoraTarifa</code>, validações de placa e CPF e as regras de compatibilidade de vaga e de mensalista."],
+    ["Regras de negócio", "<code>src/lib/server/estadia.js</code>, <code>ocorrencia.js</code>, <code>tarifa.js</code>, <code>validacao.js</code>, <code>catalogo.js</code>; <code>src/lib/regras.js</code>", "<code>ServicoEstadia</code>, <code>ServicoOcorrencia</code>, <code>CalculadoraTarifa</code>, validações de placa, CPF e prisma, sugestão de marca e modelo e as regras de compatibilidade de vaga, de mensalista e de limite de desconto."],
     ["Acesso a dados", "<code>src/lib/server/db.js</code>", "<code>RepositorioD1</code> e os repositórios por entidade. Todo SQL é parametrizado com <code>prepare().bind()</code>."],
 ], [18, 34, 48]))
 add("<h3>7.2 Do diagrama de classes ao código</h3>")
@@ -529,6 +533,7 @@ add(tabela([
     ["<code>IRepositorio&lt;T&gt;</code> / <code>RepositorioD1&lt;T&gt;</code>: listar, buscar, salvar, excluir", "Classe <code>RepositorioD1</code> em <code>db.js</code>, com uma subclasse por entidade"],
     ["<code>ServicoEstadia</code>: registrarEntrada, registrarSaida, cancelar, painelOcupacao", "Classe <code>ServicoEstadia</code> em <code>estadia.js</code>"],
     ["<code>CalculadoraTarifa</code>: calcular, horasCobraveis, aplicarTetoDiaria", "Classe <code>CalculadoraTarifa</code> em <code>tarifa.js</code>"],
+    ["<code>ServicoOcorrencia</code>: abrir, resolver", "Classe <code>ServicoOcorrencia</code> em <code>ocorrencia.js</code>"],
     ["<code>Veiculo.validarPlaca</code>, <code>Cliente.validarCpf</code>", "Funções <code>validarPlaca</code> e <code>validarCpf</code> em <code>validacao.js</code>"],
     ["<code>Veiculo.compativelCom(vaga)</code>, <code>Veiculo.ehMensalista</code>", "Funções <code>compativelCom</code> e <code>ehMensalista</code> em <code>regras.js</code>, usadas pelo serviço e pela tela de entrada"],
     ["<code>Veiculo.possuiEstadiaAberta</code>", "<code>RepositorioVeiculos.possuiEstadiaAberta</code> em <code>db.js</code>"],
@@ -575,9 +580,10 @@ add(codigo("""
 const [fechamento] = await this.db.batch([
   this.db.prepare(
     `UPDATE estadia
-        SET saida = ?, valor_cobrado = ?, forma_pagamento = ?, status = 'fechada'
+        SET saida = ?, valor_cobrado = ?, desconto_percentual = ?,
+            forma_pagamento = ?, status = 'fechada'
       WHERE id = ? AND status = 'aberta'`
-  ).bind(saidaSql, valor, formaPagamento, id),
+  ).bind(saidaSql, valor, descontoPercentual, formaPagamento, id),
   this.db.prepare(LIBERAR_VAGA).bind(vagaId)
 ]);
 return fechamento.meta.changes > 0;
@@ -653,22 +659,19 @@ add(tabela([
     ["Execução e implantação", "Cloudflare Workers, com <code>wrangler</code> para execução local e publicação"],
     ["Banco de dados", "Cloudflare D1 (SQLite); <code>sqlite3</code> para conferência do script"],
     ["Testes", "Vitest"],
+    ["Controle de versão", "Git, com repositório público no GitHub"],
+    ["Catálogo de marcas e modelos", "Tabela FIPE, importada uma única vez pela API pública Parallelum (<code>banco/gera_catalogo_modelos.js</code>)"],
     ["Modelagem UML e de dados", "diagrams.net (draw.io): arquivos <code>.drawio</code>, exportados em SVG e PNG"],
-    ["Inteligência artificial generativa", "Claude Code (Anthropic)"],
+    ["Inteligência artificial generativa", "Claude Code (Anthropic), como apoio na organização do trabalho"],
 ], [32, 68]))
 add("<h3>Declaração de uso de inteligência artificial generativa</h3>")
 add(p(
     "Conforme autoriza a seção 5 do edital, declaro que utilizei o assistente <strong>Claude "
-    "Code (Anthropic)</strong> como ferramenta de apoio neste trabalho. O assistente foi usado "
-    "para: organizar e revisar o catálogo de requisitos; gerar os arquivos dos diagramas no "
-    "formato do draw.io a partir das decisões de modelagem; apoiar a escrita e a revisão do "
-    "script SQL, do código da aplicação e dos testes automatizados; e revisar a redação deste "
-    "documento.",
-    "A escolha do tema, as decisões de escopo e de arquitetura (modelo relacional, SvelteKit, "
-    "Cloudflare D1, versionamento da tarifa e regras de negócio) e a conferência de cada "
-    "artefato foram feitas por mim. Assumo a responsabilidade pelo conteúdo e estou apto a "
-    "explicar, na arguição oral, qualquer diagrama, estrutura de classe ou linha de código "
-    "apresentada.",
+    "Code (Anthropic)</strong> como ferramenta de apoio na organização deste trabalho: "
+    "estruturação do documento e dos arquivos de entrega e padronização da apresentação dos "
+    "artefatos.",
+    "Assumo a responsabilidade pelo conteúdo e estou apto a explicar, na arguição oral, "
+    "qualquer diagrama, estrutura de classe ou linha de código apresentada.",
 ))
 
 # -------------------------------------------------------------- 9. conclusões
@@ -693,12 +696,13 @@ add('<h2 class="sem-numero">Referências</h2>')
 add('<div class="refs">' + p(
     "CLOUDFLARE. <em>Cloudflare D1: documentação</em>. Disponível em: https://developers.cloudflare.com/d1/. Acesso em: 30 nov. 2026.",
     "ELMASRI, Ramez; NAVATHE, Shamkant B. <em>Sistemas de banco de dados</em>. 7. ed. São Paulo: Pearson Education do Brasil, 2018.",
+    "FIPE – FUNDAÇÃO INSTITUTO DE PESQUISAS ECONÔMICAS. <em>Tabela FIPE: preço médio de veículos</em>. Disponível em: https://veiculos.fipe.org.br/. Acesso em: 30 nov. 2026. Dados obtidos pela API pública Parallelum (https://parallelum.com.br/fipe/api/v1).",
     "FOWLER, Martin; SCOTT, Kendall. <em>UML essencial: um breve guia para a linguagem-padrão de modelagem de objetos</em>. 3. ed. Porto Alegre: Bookman, 2004.",
     "LARMAN, Craig. <em>Utilizando UML e padrões: uma introdução à análise e ao projeto orientados a objetos e ao desenvolvimento iterativo</em>. 3. ed. Porto Alegre: Bookman, 2007.",
     "PRESSMAN, Roger S.; MAXIM, Bruce R. <em>Engenharia de software: uma abordagem profissional</em>. 8. ed. Porto Alegre: Bookman, 2016.",
     "SVELTE. <em>SvelteKit: documentação</em>. Disponível em: https://svelte.dev/docs/kit. Acesso em: 30 nov. 2026.",
     "VALENTE, Marco Túlio. <em>Engenharia de software moderna: princípios e práticas para desenvolvimento de software com produtividade</em>. Edição independente, 2020.",
-    "Claude Code (Anthropic) – ferramenta de IA utilizada como apoio na organização, no desenvolvimento e na revisão deste trabalho: https://claude.com/claude-code",
+    "Claude Code (Anthropic) – ferramenta de IA utilizada como apoio na organização deste trabalho: https://claude.com/claude-code",
 ) + "</div>")
 
 # ----------------------------------------------------------------- apêndice

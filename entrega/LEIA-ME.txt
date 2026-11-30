@@ -1,0 +1,29 @@
+GUSTEC – Sistema de Gestão de Estacionamento
+Avaliação Integrada A3 – Modelagem de Software (cód. 0004824) – USJT – 2026/2
+Professor: Claudio Boghi
+Aluno: Gustavo Pereira – RA 826212235 (trabalho individual)
+
+Arquivos desta entrega
+
+1. A3_ModelagemSoftware_TURMA_GUSTEC_Estacionamento.pdf
+   Documento Técnico de Especificação: introdução, justificativa, requisitos (RF, RNF, RN),
+   diagramas UML, modelo conceitual e lógico, normalização e justificativa do SGBD.
+
+2. GUSTEC_codigo_fonte.zip
+   Código-fonte da aplicação (pasta app), script do banco (pasta banco), diagramas
+   editáveis (pasta diagramas) e README com as instruções de execução.
+   O mesmo código está no repositório público:
+   https://github.com/gupereirah/gustec-estacionamento
+
+3. schema.sql
+   Script do banco de dados: DDL de criação das tabelas, chaves e índices e DML de carga
+   inicial (no mínimo 3 registros por entidade). SGBD: Cloudflare D1 (SQLite).
+
+Aplicação em execução: https://a3-estacionamento-gustavo.gustec.workers.dev
+
+Como executar localmente (Node.js 22 ou superior):
+   cd app
+   npm install
+   npm run db:local
+   npm run dev          (abre em http://localhost:5173)
+   npm test             (72 testes automatizados)
