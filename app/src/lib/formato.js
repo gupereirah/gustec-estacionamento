@@ -67,3 +67,11 @@ export const FORMA_PAGAMENTO = {
   cartao_debito: 'Cartão de débito',
   cartao_credito: 'Cartão de crédito'
 };
+export const PERFIL = { operador: 'Operador', supervisor: 'Supervisor', gerente: 'Gerente' };
+export const TIPO_OCORRENCIA = {
+  avaria: 'Avaria no veículo',
+  objeto: 'Objeto esquecido',
+  vaga: 'Problema na vaga',
+  outro: 'Outro'
+};
+export const STATUS_OCORRENCIA = { aberta: 'Aberta', resolvida: 'Resolvida' };

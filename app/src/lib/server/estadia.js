@@ -4,7 +4,7 @@
 import { repositorios, traduzirErroBanco } from './db.js';
 import { CalculadoraTarifa } from './tarifa.js';
 import { normalizarPlaca, validarPlaca } from './validacao.js';
-import { compativelCom, ehMensalista, tiposDeVagaCompativeis } from '../regras.js';
+import { LIMITE_DESCONTO, aplicarDesconto, compativelCom, ehMensalista, tiposDeVagaCompativeis } from '../regras.js';
 import { FORMA_PAGAMENTO, paraData, paraSql } from '../formato.js';
 
 export { compativelCom, ehMensalista, tiposDeVagaCompativeis };
@@ -92,8 +92,24 @@ export class ServicoEstadia {
     return this.estadias.detalhar(id);
   }
 
+  /**
+   * Entrada do operador (manobrista): ele só informa a placa (e o tipo, se for a primeira
+   * vez de um avulso) e o sistema escolhe a primeira vaga livre compatível (RN02 e RN03).
+   */
+  async registrarEntradaRapida(placaDigitada, avulso = null) {
+    const { placa, veiculo, vagas, jaEstacionado } = await this.prepararEntrada(placaDigitada);
+    if (jaEstacionado) throw new ErroNegocio(`O veículo ${placa} já possui uma estadia aberta (RN01).`, 'RN01');
+    if (!veiculo && (!avulso || !['carro', 'moto'].includes(avulso.tipo))) {
+      throw new ErroNegocio(`Placa ${placa} sem cadastro: informe se é carro ou moto.`, 'TIPO_AVULSO');
+    }
+    const perfilVeiculo = veiculo ?? { tipo: avulso.tipo, pcd: avulso.tipo === 'carro' && avulso.pcd };
+    const vaga = vagas.find((v) => compativelCom(perfilVeiculo, v));
+    if (!vaga) throw new ErroNegocio('Não há vaga livre compatível com este veículo (RN02 e RN03).', 'SEM_VAGA');
+    return this.registrarEntrada(placa, vaga.id, avulso);
+  }
+
   /** Estadia aberta + valor calculado neste instante (tela de confirmação da saída). */
-  async previaSaida(id) {
+  async previaSaida(id, descontoPercentual = 0, perfil = 'gerente') {
     const estadia = await this.estadias.detalhar(id);
     if (!estadia || estadia.status !== 'aberta') {
       throw new ErroNegocio('Somente estadias abertas podem receber saída (RN08).', 'RN08');
@@ -102,28 +118,44 @@ export class ServicoEstadia {
     const saida = this.relogio();
     const entrada = paraData(estadia.entrada);
     const mensalista = ehMensalista(estadia);
+    // RN09: a estadia do mensalista é coberta pela mensalidade
+    const valorCalculado = mensalista ? 0 : this.calculadora.calcular(entrada, saida, tarifa);
+
+    // RN10: desconto inteiro de 0 a 100 %, limitado pelo perfil de quem concede
+    const desconto = valorCalculado > 0 ? Number(descontoPercentual) || 0 : 0;
+    const limite = LIMITE_DESCONTO[perfil] ?? 0;
+    if (!Number.isInteger(desconto) || desconto < 0 || desconto > 100) {
+      throw new ErroNegocio('Desconto inválido: informe um percentual inteiro de 0 a 100 (RN10).', 'RN10');
+    }
+    if (desconto > limite) {
+      throw new ErroNegocio(`O perfil ${perfil} pode conceder no máximo ${limite}% de desconto (RN10).`, 'RN10');
+    }
     return {
       estadia,
       tarifa,
       saida,
       mensalista,
       minutos: this.calculadora.minutosDePermanencia(entrada, saida),
-      // RN09: a estadia do mensalista é coberta pela mensalidade
-      valor: mensalista ? 0 : this.calculadora.calcular(entrada, saida, tarifa)
+      valorCalculado,
+      desconto,
+      valor: aplicarDesconto(valorCalculado, desconto)
     };
   }
 
-  /** UC06 – Registrar Saída e Cobrar. */
-  async registrarSaida(id, formaPagamento) {
-    const { estadia, saida, valor } = await this.previaSaida(id);
+  /**
+   * UC06 – Registrar Saída e Cobrar.
+   * @param {{desconto?: number, perfil?: string}} opcoes «extend» Conceder Desconto (RN10)
+   */
+  async registrarSaida(id, formaPagamento, opcoes = {}) {
+    const { estadia, saida, valor, desconto } = await this.previaSaida(id, opcoes.desconto ?? 0, opcoes.perfil ?? 'gerente');
 
     let fp = formaPagamento || null;
     if (valor > 0 && !(fp in FORMA_PAGAMENTO)) {
       throw new ErroNegocio('Informe a forma de pagamento.', 'PAGAMENTO');
     }
-    if (valor === 0) fp = null; // mensalista (RN09) ou tolerância (RN04): não há pagamento
+    if (valor === 0) fp = null; // mensalista (RN09), tolerância (RN04) ou desconto de 100%: não há pagamento
 
-    const ok = await this.estadias.fecharEstadiaELiberarVaga(id, paraSql(saida), valor, fp, estadia.vaga_id);
+    const ok = await this.estadias.fecharEstadiaELiberarVaga(id, paraSql(saida), valor, fp, estadia.vaga_id, desconto);
     if (!ok) throw new ErroNegocio('A estadia já foi encerrada por outra operação (RN08).', 'RN08');
     return this.estadias.detalhar(id);
   }

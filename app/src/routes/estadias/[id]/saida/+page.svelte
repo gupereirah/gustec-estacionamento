@@ -2,11 +2,16 @@
   import { enhance } from '$app/forms';
   import Icone from '$lib/components/Icone.svelte';
   import Placa from '$lib/components/Placa.svelte';
+  import { aplicarDesconto } from '$lib/regras.js';
   import { FORMA_PAGAMENTO, TIPO_VEICULO, formatarDataHora, formatarDuracao, formatarMoeda } from '$lib/formato.js';
 
   let { data, form } = $props();
   const e = $derived(data.estadia);
   const t = $derived(data.tarifa);
+
+  // RN10: o total da tela acompanha o desconto escolhido; o servidor recalcula ao confirmar
+  let desconto = $state(0);
+  const aCobrar = $derived(aplicarDesconto(data.valor, desconto));
 </script>
 
 <svelte:head><title>Saída {e.placa} – GUSTEC</title></svelte:head>
@@ -62,7 +67,8 @@
       <div class="total">
         <div>
           <div class="rotulo">Valor a cobrar</div>
-          <div class="valor">{formatarMoeda(data.valor)}</div>
+          <div class="valor">{formatarMoeda(aCobrar)}</div>
+          {#if desconto}<div class="suave">de {formatarMoeda(data.valor)}, com {desconto}% de desconto</div>{/if}
         </div>
         <span class="suave" style="text-align: right">
           1ª hora {formatarMoeda(t.valor_primeira_hora)} · adicional {formatarMoeda(t.valor_hora_adicional)}<br />
@@ -71,16 +77,30 @@
       </div>
 
       <div class="campo" style="margin-top: 22px">
-        <span>Forma de pagamento</span>
+        <span>Desconto <small>· até {data.descontos.at(-1)}% neste perfil (RN10)</small></span>
         <div class="opcoes">
-          {#each Object.entries(FORMA_PAGAMENTO) as [valor, rotulo]}
+          {#each data.descontos as p}
             <label class="opcao">
-              <input type="radio" name="forma_pagamento" value={valor} required />
-              <span class="caixa">{rotulo}</span>
+              <input type="radio" name="desconto" value={p} bind:group={desconto} />
+              <span class="caixa" style="min-height: 52px">{p === 0 ? 'Sem desconto' : p === 100 ? 'Cortesia (100%)' : `${p}%`}</span>
             </label>
           {/each}
         </div>
       </div>
+
+      {#if aCobrar > 0}
+        <div class="campo" style="margin-top: 18px">
+          <span>Forma de pagamento</span>
+          <div class="opcoes">
+            {#each Object.entries(FORMA_PAGAMENTO) as [valor, rotulo]}
+              <label class="opcao">
+                <input type="radio" name="forma_pagamento" value={valor} required />
+                <span class="caixa">{rotulo}</span>
+              </label>
+            {/each}
+          </div>
+        </div>
+      {/if}
     {/if}
 
     <div class="acoes-form">

@@ -24,6 +24,7 @@
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     ferramenta: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 13.6l-8.4 8.4a2 2 0 0 1-2.8 0l-1.8-1.8a2 2 0 0 1 0-2.8L17.4 9"/><path d="M14.7 6.3 12 9l-6.5-6.5L3 5l6.5 6.5-2.7 2.7"/>',
     seta: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    voltar: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
     cancelar: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>'
   };
 </script>

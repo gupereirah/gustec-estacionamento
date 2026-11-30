@@ -4,10 +4,13 @@
   import { onNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import Icone from '$lib/components/Icone.svelte';
+  import { PERFIL } from '$lib/formato.js';
 
   let { data, children } = $props();
 
   const gerente = $derived(data.perfil === 'gerente');
+  // tela do operador (manobrista): sem menu, só os botões grandes
+  const telaOperador = $derived(page.url.pathname.startsWith('/operador'));
   const ok = $derived(page.url.searchParams.get('ok'));
   const erro = $derived(page.url.searchParams.get('erro'));
   let fechada = $state('');
@@ -28,6 +31,39 @@
   });
 </script>
 
+{#snippet alternador()}
+  <form class="perfil" method="POST" action="/perfil" use:enhance>
+    <span class="perfil-rotulo">Perfil</span>
+    <div class="alternador">
+      {#each Object.entries(PERFIL) as [valor, rotulo]}
+        <button name="perfil" value={valor} class:ativo={data.perfil === valor}>{rotulo}</button>
+      {/each}
+    </div>
+  </form>
+{/snippet}
+
+{#if telaOperador}
+  <div class="op">
+    <header class="op-topo">
+      <a class="marca" href="/operador">
+        <span class="marca-icone">G</span>
+        <span class="marca-nome">GUSTEC</span>
+      </a>
+      {@render alternador()}
+    </header>
+    <main class="op-corpo">
+      {#if ok || erro}
+        {#key chave}
+          <div class="op-faixa" class:ok={ok} class:erro={!ok} role="status">
+            <Icone nome={ok ? 'ok' : 'alerta'} tamanho={30} />
+            <span>{ok ?? erro}</span>
+          </div>
+        {/key}
+      {/if}
+      {@render children()}
+    </main>
+  </div>
+{:else}
 <div class="app">
   <aside class="lateral">
     <a class="marca" href="/">
@@ -44,6 +80,10 @@
     <a class="item" class:ativo={ativo('/estadias/saida') || /^\/estadias\/\d+\/saida/.test(page.url.pathname)} href="/estadias/saida">
       <Icone nome="saida" /> Saída
     </a>
+    <a class="item" class:ativo={ativo('/ocorrencias')} href="/ocorrencias">
+      <Icone nome="alerta" /> Ocorrências
+      {#if data.ocorrenciasAbertas}<span class="selo">{data.ocorrenciasAbertas}</span>{/if}
+    </a>
 
     <span class="grupo">Mensalistas</span>
     <a class="item" class:ativo={ativo('/clientes')} href="/clientes"><Icone nome="pessoas" /> Clientes</a>
@@ -56,21 +96,16 @@
       <a class="item" class:ativo={ativo('/estadias', true)} href="/estadias"><Icone nome="historico" /> Histórico</a>
     {/if}
 
-    <form class="perfil" method="POST" action="/perfil" use:enhance>
-      <span class="perfil-rotulo">Perfil</span>
-      <div class="alternador">
-        <button name="perfil" value="operador" class:ativo={!gerente}>Operador</button>
-        <button name="perfil" value="gerente" class:ativo={gerente}>Gerente</button>
-      </div>
-    </form>
+    {@render alternador()}
   </aside>
 
   <main class="conteudo">
     {@render children()}
   </main>
 </div>
+{/if}
 
-{#if (ok || erro) && fechada !== chave}
+{#if !telaOperador && (ok || erro) && fechada !== chave}
   {#key chave}
     <div class="torradas" role="status">
       <div class="torrada" class:ok={ok} class:erro={!ok}>

@@ -56,7 +56,10 @@
             <td>{e.setor}-{e.numero_vaga}</td>
             <td>{formatarDataHora(e.entrada)}</td>
             <td>{formatarDataHora(e.saida)}</td>
-            <td class="num forte">{formatarMoeda(e.valor_cobrado)}</td>
+            <td class="num forte">
+              {formatarMoeda(e.valor_cobrado)}
+              {#if e.desconto_percentual}<span class="sub-linha">desconto de {e.desconto_percentual}%</span>{/if}
+            </td>
             <td>{FORMA_PAGAMENTO[e.forma_pagamento] ?? '—'}</td>
             <td>
               <span class="etiqueta {e.status}">{STATUS_ESTADIA[e.status]}</span>

@@ -314,14 +314,14 @@ export class RepositorioEstadias extends RepositorioD1 {
    * Mensagem 17 da sequência do UC06. Lote atômico: fecha a estadia e libera a vaga.
    * @returns {Promise<boolean>} false se a estadia já não estava aberta (RN08)
    */
-  async fecharEstadiaELiberarVaga(id, saidaSql, valor, formaPagamento, vagaId) {
+  async fecharEstadiaELiberarVaga(id, saidaSql, valor, formaPagamento, vagaId, descontoPercentual = 0) {
     const [fechamento] = await this.db.batch([
       this.db
         .prepare(
-          `UPDATE estadia SET saida = ?, valor_cobrado = ?, forma_pagamento = ?, status = 'fechada'
+          `UPDATE estadia SET saida = ?, valor_cobrado = ?, desconto_percentual = ?, forma_pagamento = ?, status = 'fechada'
             WHERE id = ? AND status = 'aberta'`
         )
-        .bind(saidaSql, valor, formaPagamento, id),
+        .bind(saidaSql, valor, descontoPercentual, formaPagamento, id),
       this.db.prepare(LIBERAR_VAGA).bind(vagaId)
     ]);
     return fechamento.meta.changes > 0;
@@ -339,6 +339,42 @@ export class RepositorioEstadias extends RepositorioD1 {
   }
 }
 
+export class RepositorioOcorrencias extends RepositorioD1 {
+  constructor(db) {
+    super(db, 'ocorrencia', ['estadia_id', 'placa', 'tipo', 'descricao', 'aberta_em']);
+  }
+
+  /** RF11: ocorrências com a vaga da estadia, as abertas primeiro. */
+  listarComEstadia({ status = '', limite = TAMANHO_PAGINA, deslocamento = 0 } = {}) {
+    return this.consultar(
+      `SELECT o.*, g.setor, g.numero AS numero_vaga
+         FROM ocorrencia o
+         LEFT JOIN estadia e ON e.id = o.estadia_id
+         LEFT JOIN vaga g    ON g.id = e.vaga_id
+        WHERE (? = '' OR o.status = ?)
+        ORDER BY (o.status = 'aberta') DESC, o.aberta_em DESC, o.id DESC LIMIT ? OFFSET ?`,
+      [status, status, limite + 1, deslocamento]
+    );
+  }
+
+  async totalAbertas() {
+    const r = await this.db.prepare(`SELECT COUNT(*) AS n FROM ocorrencia WHERE status = 'aberta'`).first();
+    return r.n;
+  }
+
+  /** RN11: só uma ocorrência aberta pode ser resolvida. */
+  async resolver(id, resolucao, resolvidaEmSql) {
+    const r = await this.db
+      .prepare(
+        `UPDATE ocorrencia SET status = 'resolvida', resolucao = ?, resolvida_em = ?
+          WHERE id = ? AND status = 'aberta'`
+      )
+      .bind(resolucao, resolvidaEmSql, id)
+      .run();
+    return r.meta.changes > 0;
+  }
+}
+
 /** Um repositório por entidade, todos sobre o mesmo banco. */
 export function repositorios(db) {
   return {
@@ -346,7 +382,8 @@ export function repositorios(db) {
     veiculos: new RepositorioVeiculos(db),
     vagas: new RepositorioVagas(db),
     tarifas: new RepositorioTarifas(db),
-    estadias: new RepositorioEstadias(db)
+    estadias: new RepositorioEstadias(db),
+    ocorrencias: new RepositorioOcorrencias(db)
   };
 }
 

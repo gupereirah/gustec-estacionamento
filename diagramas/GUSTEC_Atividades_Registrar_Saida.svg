@@ -58,13 +58,13 @@
 <text x="460" y="611.5" text-anchor="middle" font-size="11.5">Cobrar cada hora adicional</text>
 <text x="460" y="626.5" text-anchor="middle" font-size="11.5">iniciada</text>
 <rect x="360" y="670" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<text x="460" y="691.5" text-anchor="middle" font-size="11.5">Aplicar teto da diária</text>
-<text x="460" y="706.5" text-anchor="middle" font-size="11.5">a cada período de 24 h (RN05)</text>
+<text x="460" y="691.5" text-anchor="middle" font-size="11.5">Aplicar teto da diária (RN05)</text>
+<text x="460" y="706.5" text-anchor="middle" font-size="11.5">e o desconto, se houver (RN10)</text>
 <polygon points="460,750 482,772 460,794 438,772" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <rect x="260" y="830" width="420" height="8" fill="#000"/>
 <rect x="150" y="870" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="250" y="891.5" text-anchor="middle" font-size="11.5">Fechar estadia: gravar saída,</text>
-<text x="250" y="906.5" text-anchor="middle" font-size="11.5">valor e forma de pagamento</text>
+<text x="250" y="906.5" text-anchor="middle" font-size="11.5">valor, desconto e pagamento</text>
 <rect x="570" y="870" width="200" height="50" rx="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <text x="670" y="891.5" text-anchor="middle" font-size="11.5">Liberar vaga</text>
 <text x="670" y="906.5" text-anchor="middle" font-size="11.5">(status = livre)</text>

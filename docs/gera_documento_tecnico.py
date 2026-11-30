@@ -202,19 +202,22 @@ add(p(
     "por veículo e por vaga é garantida pelo próprio banco de dados (RN01 e RN02) e a tarifa é "
     "versionada, de forma que cada estadia guarda a referência à tarifa vigente na entrada.",
     "O domínio foi escolhido por ser simples de explicar e, ao mesmo tempo, suficiente para "
-    "exercitar todos os itens do edital: cinco entidades relacionadas, uma regra de negócio "
+    "exercitar todos os itens do edital: seis entidades relacionadas, uma regra de negócio "
     "central com algoritmo não trivial e um caso de uso crítico bem definido (Registrar Saída e "
     "Cobrar), que envolve consulta, cálculo e gravação atômica em duas tabelas.",
 ))
 
 # ------------------------------------------------------------------ 3. escopo
 add("<h2>3. Escopo e atores</h2>")
-add(p("O sistema possui dois atores humanos e um ator secundário:"))
+add(p("O sistema possui três atores humanos e um ator secundário:"))
 add(tabela([
     ["Ator", "Papel no sistema"],
-    ["Operador", "Atende na portaria. Cadastra clientes e veículos, registra entradas e saídas e consulta a ocupação."],
-    ["Gerente", "Especialização do Operador (generalização no diagrama de casos de uso): faz tudo o que o "
-                "Operador faz e, além disso, mantém vagas e tarifas, consulta o histórico e cancela estadias."],
+    ["Operador", "Manobrista. Usa uma tela simplificada, pensada para o celular, com três ações: registrar "
+                 "entrada, registrar saída (com desconto de até 20%) e abrir ocorrência."],
+    ["Supervisor", "Especialização do Operador: faz tudo o que o Operador faz e, além disso, consulta o painel de "
+                   "ocupação, cadastra clientes mensalistas e seus veículos e trata as ocorrências."],
+    ["Gerente", "Especialização do Supervisor: além do que o Supervisor faz, mantém vagas e tarifas, consulta o "
+                "histórico e cancela estadias."],
     ["Relógio do sistema", "Ator secundário que fornece a data e a hora da entrada e da saída."],
 ], [22, 78]))
 add(p(
@@ -226,9 +229,17 @@ add(p(
     "saída, o avulso paga pela tarifa e o mensalista não é cobrado (RN09)."
 ))
 add(p(
+    "<strong>Tela do operador.</strong> O manobrista trabalha de pé, no pátio, e não deve ser "
+    "confundido com menus e cadastros. Por isso o perfil Operador enxerga apenas três botões "
+    "grandes (Entrada, Saída e Ocorrência). Na entrada ele digita a placa e o sistema indica a "
+    "vaga; na saída o sistema mostra o valor e ele toca na forma de pagamento, podendo conceder "
+    "desconto dentro do seu limite (RN10); a ocorrência registra um fato do pátio (avaria, objeto "
+    "esquecido, problema na vaga) para o supervisor tratar (RN11)."
+))
+add(p(
     "<strong>Fora do escopo:</strong> autenticação de usuários com senha, integração com meios "
     "de pagamento, cancelas e leitura automática de placas, reserva antecipada de vagas e o "
-    "controle financeiro da mensalidade (valor, vencimento e inadimplência). Na implementação, o perfil (Operador ou Gerente) é escolhido em um seletor no "
+    "controle financeiro da mensalidade (valor, vencimento e inadimplência). Na implementação, o perfil (Operador, Supervisor ou Gerente) é escolhido em um seletor no "
     "topo da tela, apenas para demonstrar a separação dos casos de uso por ator; isso não é um "
     "mecanismo de segurança e está declarado como limitação na seção 9.",
 ))
@@ -256,11 +267,14 @@ add(tabela([
     ["RF02", "UC02 Manter Veículo", "RN06, RN07", "veiculo", "<code>routes/veiculos</code>, <code>validacao.js</code>"],
     ["RF03", "UC03 Manter Vaga", "RN02", "vaga", "<code>routes/vagas</code>"],
     ["RF04", "UC04 Manter Tarifa", "RN04, RN05", "tarifa", "<code>routes/tarifas</code>"],
-    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03, RN09", "estadia, vaga, veiculo", "<code>routes/estadias/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
-    ["RF06", "UC06 Registrar Saída e Cobrar", "RN04, RN05, RN08, RN09", "estadia, vaga, tarifa", "<code>routes/estadias/[id]/saida</code>, <code>ServicoEstadia.registrarSaida</code>, <code>CalculadoraTarifa</code>"],
+    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03, RN09", "estadia, vaga, veiculo", "<code>routes/estadias/entrada</code>, <code>routes/operador/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
+    ["RF06", "UC06 Registrar Saída e Cobrar", "RN04, RN05, RN08, RN09, RN10", "estadia, vaga, tarifa", "<code>routes/estadias/[id]/saida</code>, <code>routes/operador/saida</code>, <code>ServicoEstadia.registrarSaida</code>, <code>CalculadoraTarifa</code>"],
     ["RF07", "UC07 Consultar Ocupação", "–", "vaga, estadia", "<code>routes/+page</code>, <code>ServicoEstadia.painelOcupacao</code>"],
     ["RF08", "UC08 Consultar Histórico", "–", "estadia e junções", "<code>routes/estadias</code>"],
     ["RF09", "UC09 Cancelar Estadia", "RN08", "estadia, vaga", "<code>routes/estadias/[id]/cancelar</code>, <code>ServicoEstadia.cancelar</code>"],
+    ["RF10", "UC10 Abrir Ocorrência", "RN06, RN11", "ocorrencia, estadia", "<code>routes/operador/ocorrencia</code>, <code>ServicoOcorrencia.abrir</code>"],
+    ["RF11", "UC11 Tratar Ocorrência", "RN11", "ocorrencia", "<code>routes/ocorrencias</code>, <code>ServicoOcorrencia.resolver</code>"],
+    ["RF12", "UC05, UC06 e UC10", "–", "–", "<code>routes/operador</code>, <code>hooks.server.js</code> (rotas por perfil)"],
 ], [8, 22, 16, 16, 38]))
 
 # --------------------------------------------------------------------- 5. UML
@@ -271,9 +285,10 @@ add(p(
 ))
 add("<h3>5.1 Diagrama de casos de uso</h3>")
 add(p(
-    "O diagrama delimita a fronteira do GUSTEC e mostra os nove casos de uso principais, mais os "
-    "casos de uso de apoio ligados por inclusão e extensão. A generalização entre Gerente e "
-    "Operador evita repetir associações: o Gerente herda os casos de uso do Operador."
+    "O diagrama delimita a fronteira do GUSTEC e mostra os onze casos de uso principais, mais os "
+    "casos de uso de apoio ligados por inclusão e extensão. A generalização em cadeia (Gerente, "
+    "Supervisor, Operador) evita repetir associações: o Supervisor herda os casos de uso do "
+    "Operador, e o Gerente herda os do Supervisor."
 ))
 add(tabela(UC, [9, 30, 20, 41]))
 add(lista([
@@ -281,7 +296,8 @@ add(lista([
     "valida a placa; toda entrada seleciona uma vaga compatível; toda saída calcula o valor.",
     "<strong>«extend»</strong> representa comportamento condicional: o registro do veículo avulso "
     "só ocorre quando a placa informada na entrada não tem cadastro; a isenção por tolerância só "
-    "ocorre quando a permanência fica dentro do limite da tarifa.",
+    "ocorre quando a permanência fica dentro do limite da tarifa; o desconto só ocorre quando "
+    "quem registra a saída decide concedê-lo, dentro do limite do seu perfil (RN10).",
 ]))
 add('<div class="pagina"></div>')
 add(figura_diagrama("GUSTEC_Casos_de_Uso", "Diagrama de casos de uso do GUSTEC.", 22.5))
@@ -289,15 +305,16 @@ add(figura_diagrama("GUSTEC_Casos_de_Uso", "Diagrama de casos de uso do GUSTEC."
 add('<h3 class="pagina">5.2 Diagrama de classes</h3>')
 add(p(
     "O diagrama de classes separa três grupos. As <strong>classes de domínio</strong> (Cliente, "
-    "Veiculo, Vaga, Tarifa e Estadia) têm atributos privados com tipo e métodos com assinatura "
+    "Veiculo, Vaga, Tarifa, Estadia e Ocorrencia) têm atributos privados com tipo e métodos com assinatura "
     "de retorno; as associações trazem multiplicidade nos dois extremos (por exemplo, um Cliente "
     "possui 0..* Veículos e cada Veículo pertence a no máximo 1 Cliente: sem cliente, o veículo é "
     "avulso). As <strong>classes de "
     "serviço</strong> concentram as regras: <code>ServicoEstadia</code> orquestra entrada, saída, "
-    "cancelamento e painel, e <code>CalculadoraTarifa</code> isola o algoritmo de cobrança. A "
+    "cancelamento e painel, <code>CalculadoraTarifa</code> isola o algoritmo de cobrança e "
+    "<code>ServicoOcorrencia</code> abre e resolve ocorrências. A "
     "<strong>persistência</strong> é abstraída pela interface <code>IRepositorio&lt;T&gt;</code>, "
     "realizada por <code>RepositorioD1&lt;T&gt;</code>; o serviço depende da interface, e não do "
-    "banco, o que permite testar as regras sem o Cloudflare. Cinco enumerações definem os "
+    "banco, o que permite testar as regras sem o Cloudflare. Oito enumerações definem os "
     "domínios de valores usados nos atributos."
 ))
 add(figura_diagrama("GUSTEC_Classes", "Diagrama de classes do GUSTEC.", 15.5))
@@ -369,7 +386,7 @@ add(p(
 add('<h3 class="pagina">6.2 Modelo conceitual (DER)</h3>')
 add(p(
     "O modelo conceitual segue a notação de Chen, com cardinalidades (mín, máx) na convenção do "
-    "brModelo. São cinco entidades e quatro relacionamentos:"
+    "brModelo. São seis entidades e cinco relacionamentos:"
 ))
 add(tabela([
     ["Entidade A", "Card.", "Relacionamento", "Card.", "Entidade B", "Leitura"],
@@ -377,14 +394,16 @@ add(tabela([
     ["VEÍCULO", "(0,n)", "realiza", "(1,1)", "ESTADIA", "Um veículo realiza zero ou muitas estadias; uma estadia é de exatamente um veículo."],
     ["VAGA", "(0,n)", "ocupa", "(1,1)", "ESTADIA", "Uma vaga é ocupada por zero ou muitas estadias ao longo do tempo; uma estadia ocupa exatamente uma vaga."],
     ["TARIFA", "(0,n)", "aplica", "(1,1)", "ESTADIA", "Uma tarifa aplica-se a zero ou muitas estadias; uma estadia usa a tarifa vigente no momento da entrada."],
+    ["ESTADIA", "(0,n)", "gera", "(0,1)", "OCORRÊNCIA", "Uma estadia gera zero ou muitas ocorrências; uma ocorrência refere-se a no máximo uma estadia (a do pátio, sem veículo, não tem estadia)."],
 ], [12, 8, 20, 8, 12, 40]))
 add(figura_diagrama("GUSTEC_DER_Conceitual", "Diagrama Entidade-Relacionamento (modelo conceitual).", 12.5))
 add('<h3 class="pagina">6.3 Modelo lógico</h3>')
 add(p(
     "No modelo lógico cada entidade vira uma tabela com chave primária substituta "
     "(<code>id</code>), e cada relacionamento 1:N vira uma chave estrangeira no lado N. Todas as "
-    "chaves estrangeiras usam <code>ON DELETE RESTRICT</code>. A única chave estrangeira opcional "
-    "é <code>veiculo.cliente_id</code>: nula, indica veículo avulso."
+    "chaves estrangeiras usam <code>ON DELETE RESTRICT</code>. As chaves estrangeiras opcionais "
+    "são <code>veiculo.cliente_id</code> (nula indica veículo avulso) e "
+    "<code>ocorrencia.estadia_id</code> (nula indica ocorrência não ligada a uma estadia)."
 ))
 add(tabela([
     ["Tabela", "Colunas (PK em negrito, FK em itálico)"],
@@ -392,7 +411,8 @@ add(tabela([
     ["veiculo", "<strong>id</strong>, <em>cliente_id</em> → cliente (opcional), placa (única), modelo (opcional), cor, tipo {carro, moto}, pcd {0, 1}, criado_em"],
     ["vaga", "<strong>id</strong>, setor, numero, tipo {carro, moto, pcd}, status {livre, ocupada, manutencao}; único (setor, numero)"],
     ["tarifa", "<strong>id</strong>, tipo_veiculo {carro, moto}, valor_primeira_hora, valor_hora_adicional, valor_diaria, tolerancia_min, vigente_desde, ativa {0, 1}; único (tipo_veiculo, vigente_desde)"],
-    ["estadia", "<strong>id</strong>, <em>veiculo_id</em> → veiculo, <em>vaga_id</em> → vaga, <em>tarifa_id</em> → tarifa, entrada, saida, valor_cobrado, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento"],
+    ["estadia", "<strong>id</strong>, <em>veiculo_id</em> → veiculo, <em>vaga_id</em> → vaga, <em>tarifa_id</em> → tarifa, entrada, saida, valor_cobrado, desconto_percentual, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento"],
+    ["ocorrencia", "<strong>id</strong>, <em>estadia_id</em> → estadia (opcional), placa (opcional), tipo {avaria, objeto, vaga, outro}, descricao, status {aberta, resolvida}, aberta_em, resolvida_em, resolucao"],
 ], [14, 86]))
 add(figura_diagrama("GUSTEC_Modelo_Logico", "Modelo lógico relacional (notação pé de galinha).", 13))
 
@@ -423,7 +443,11 @@ add(tabela([
     ["<code>valor_cobrado</code> em <code>estadia</code> é derivável de entrada, saída e tarifa.",
      "Mantido deliberadamente como <strong>atributo derivado persistido</strong>: o valor efetivamente pago é um "
      "fato do negócio e precisa constar no histórico sem recálculo. É uma exceção documentada, prática comum "
-     "em sistemas financeiros."],
+     "em sistemas financeiros. O <code>desconto_percentual</code> guardado ao lado permite reconstituir o valor calculado."],
+    ["<code>placa</code> em <code>ocorrencia</code>, quando há <code>estadia_id</code>, poderia ser obtida pela estadia.",
+     "A coluna registra a placa <strong>informada pelo operador</strong>, que é um fato da ocorrência e existe "
+     "mesmo quando o veículo não está no pátio (sem estadia). Não é cópia de <code>veiculo.placa</code>: é o "
+     "identificador do relato."],
 ], [45, 55]))
 
 add("<h3>6.5 Regras de negócio garantidas pelo esquema</h3>")
@@ -441,6 +465,8 @@ add(tabela([
     ["RN07", "<code>FOREIGN KEY ... ON DELETE RESTRICT</code> em todas as chaves estrangeiras"],
     ["RN08", "<code>CHECK</code> que amarra <code>status</code> aos campos <code>saida</code>, <code>valor_cobrado</code> e <code>motivo_cancelamento</code>"],
     ["RN09", "<code>veiculo.cliente_id</code> opcional: preenchido indica mensalista, nulo indica avulso; a isenção é aplicada na aplicação (<code>estadia.js</code>)"],
+    ["RN10", "<code>CHECK (desconto_percentual BETWEEN 0 AND 100)</code>; o limite por perfil é validado na aplicação (<code>regras.js</code> e <code>estadia.js</code>)"],
+    ["RN11", "<code>CHECK</code> que amarra <code>ocorrencia.status</code> aos campos <code>resolvida_em</code> e <code>resolucao</code>"],
     ["Tarifa única", "Índice único parcial <code>idx_tarifa_ativa</code>: no máximo uma tarifa ativa por tipo de veículo"],
 ], [16, 84]))
 add("<h3>6.6 Script físico e carga inicial</h3>")
@@ -559,20 +585,31 @@ add(tabela([
 add(figura("telas/05_clientes.png", "Listagem de clientes mensalistas, com busca, edição e exclusão.", "16cm", False))
 add(figura("telas/06_veiculos.png", "Listagem de veículos, com o vínculo (mensalista ou avulso) e a situação.", "16cm", False))
 add(figura("telas/07_veiculo_form.png", "Formulário de alteração de veículo de mensalista.", "16cm", False))
+add(p(
+    "A ocorrência não é um cadastro completo: é criada pelo operador (RF10), consultada e "
+    "resolvida pelo supervisor (RF11) e nunca é excluída, para preservar o histórico."
+))
 add('<h3 class="pagina">7.6 Telas do fluxo operacional</h3>')
+add(p(
+    "As quatro primeiras figuras mostram a tela do operador (manobrista), em formato de celular; "
+    "as seguintes mostram as telas do supervisor."
+))
+add(figura("telas/08_operador.png", "Tela do operador: início com as três ações, entrada de placa sem cadastro, saída com desconto (RN10) e abertura de ocorrência (RF10).", "16cm", False))
+add(figura("telas/09_ocorrencias.png", "Ocorrências (RF11) na tela do supervisor, com o registro da resolução.", "16cm", False))
 add(figura("telas/01_painel.png", "Painel de ocupação (RF07): indicadores, mapa de vagas por setor e veículos no pátio.", "16cm", False))
 add(figura("telas/02_entrada_avulso.png", "Registro de entrada (RF05) de placa sem cadastro: cliente avulso, tipo do veículo e vagas compatíveis.", "16cm", False))
 add(figura("telas/03_saida_avulso.png", "Registro de saída (RF06) de avulso, com o valor calculado pela tarifa da entrada.", "16cm", False))
 add(figura("telas/04_saida_mensalista.png", "Registro de saída de mensalista: sem cobrança (RN09).", "16cm", False))
 add("<h3>7.7 Testes automatizados</h3>")
 add(p(
-    "O projeto tem 42 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
+    "O projeto tem 56 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
     "cobrem o cálculo da tarifa (incluindo os três casos da carga inicial e os limites de "
     "tolerância e de diária), as validações de placa e CPF e o <code>ServicoEstadia</code>, com a "
-    "entrada de avulso de primeira vez, o avulso que retorna e a saída de mensalista sem cobrança. Os "
+    "entrada de avulso de primeira vez, o avulso que retorna e a saída de mensalista sem cobrança, a entrada rápida do operador, o limite de desconto por "
+    "perfil (RN10) e a abertura e resolução de ocorrências (RN11). Os "
     "testes do serviço rodam contra o <code>schema.sql</code> real, carregado em um SQLite em "
     "memória, de modo que as restrições do banco (RN01, RN02, RN07 e RN08) também são exercitadas.",
-    "Além disso, os fluxos de entrada, saída, cancelamento e os quatro CRUDs foram exercitados "
+    "Além disso, os fluxos de entrada, saída, cancelamento, ocorrência e os quatro CRUDs foram exercitados "
     "manualmente com a aplicação em execução no ambiente local do Cloudflare (<code>wrangler "
     "dev</code>), conferindo as mensagens de erro de cada regra de negócio."
 ))

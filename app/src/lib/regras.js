@@ -15,3 +15,19 @@ export function compativelCom(veiculo, vaga) {
 export function ehMensalista(veiculo) {
   return veiculo.cliente_id !== null && veiculo.cliente_id !== undefined;
 }
+
+/** Perfis de acesso (atores): Operador ⊂ Supervisor ⊂ Gerente. */
+export const PERFIS = ['operador', 'supervisor', 'gerente'];
+
+/** RN10: maior desconto (%) que cada perfil pode conceder na saída. */
+export const LIMITE_DESCONTO = { operador: 20, supervisor: 50, gerente: 100 };
+
+/** RN10: opções de desconto oferecidas na tela, até o limite do perfil. */
+export function opcoesDeDesconto(perfil) {
+  return [0, 10, 20, 50, 100].filter((p) => p <= (LIMITE_DESCONTO[perfil] ?? 0));
+}
+
+/** RN10: valor final depois do desconto, com duas casas. */
+export function aplicarDesconto(valor, percentual) {
+  return Math.round(valor * (100 - percentual)) / 100;
+}

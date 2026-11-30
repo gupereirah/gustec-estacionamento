@@ -21,6 +21,7 @@ Entidades e relacionamentos, com cardinalidade (min,max) na convenção de Heuse
 | VEÍCULO | (0,n) | realiza | (1,1) | ESTADIA | Um veículo realiza zero ou muitas estadias; uma estadia é de exatamente um veículo. |
 | VAGA | (0,n) | recebe (ocupa) | (1,1) | ESTADIA | Uma vaga recebe zero ou muitas estadias ao longo do tempo; uma estadia ocupa exatamente uma vaga. |
 | TARIFA | (0,n) | aplica-se | (1,1) | ESTADIA | Uma tarifa aplica-se a zero ou muitas estadias; uma estadia usa exatamente uma tarifa (a vigente no momento da entrada). |
+| ESTADIA | (0,n) | gera | (0,1) | OCORRÊNCIA | Uma estadia gera zero ou muitas ocorrências; uma ocorrência refere-se a no máximo uma estadia (a do pátio, sem veículo, não tem estadia). |
 
 Atributos por entidade estão no diagrama e no modelo lógico abaixo.
 
@@ -32,7 +33,8 @@ Atributos por entidade estão no diagrama e no modelo lógico abaixo.
 | veiculo | **id**, *cliente_id* → cliente (opcional: nulo = avulso), placa (única), modelo (opcional), cor, tipo {carro, moto}, pcd {0,1}, criado_em |
 | vaga | **id**, setor, numero, tipo {carro, moto, pcd}, status {livre, ocupada, manutencao}; único (setor, numero) |
 | tarifa | **id**, tipo_veiculo {carro, moto}, valor_primeira_hora, valor_hora_adicional, valor_diaria, tolerancia_min, vigente_desde, ativa {0,1}; único (tipo_veiculo, vigente_desde) |
-| estadia | **id**, *veiculo_id* → veiculo, *vaga_id* → vaga, *tarifa_id* → tarifa, entrada, saida, valor_cobrado, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento |
+| estadia | **id**, *veiculo_id* → veiculo, *vaga_id* → vaga, *tarifa_id* → tarifa, entrada, saida, valor_cobrado, desconto_percentual (RN10), forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento |
+| ocorrencia | **id**, *estadia_id* → estadia (opcional), placa (opcional, a informada pelo operador), tipo {avaria, objeto, vaga, outro}, descricao, status {aberta, resolvida}, aberta_em, resolvida_em, resolucao |
 
 Todas as FKs usam `ON DELETE RESTRICT`, implementando a RN07 no próprio banco.
 

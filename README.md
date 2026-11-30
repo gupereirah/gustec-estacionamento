@@ -44,12 +44,13 @@ npm test
 
 ## Como usar
 
-O perfil é escolhido no canto superior direito (não há login; ver limitações no documento técnico).
+O sistema abre no perfil Operador. O perfil é trocado no alternador (no topo da tela do operador ou no rodapé do menu lateral). Não há login; ver limitações no documento técnico.
 
 | Perfil | Funções |
 |---|---|
-| Operador | Painel de ocupação, registrar entrada e saída, clientes mensalistas e seus veículos |
-| Gerente | Tudo do Operador, mais vagas, tarifas, histórico e cancelamento de estadia |
+| Operador | Manobrista. Tela simplificada (`/operador`): entrada, saída com desconto de até 20% e abertura de ocorrência |
+| Supervisor | Tudo do Operador, mais painel de ocupação, clientes mensalistas e seus veículos, e tratamento das ocorrências |
+| Gerente | Tudo do Supervisor, mais vagas, tarifas, histórico e cancelamento de estadia |
 
 Placas da carga inicial para testar:
 
@@ -62,7 +63,9 @@ Placas da carga inicial para testar:
 | Arquivo | Papel |
 |---|---|
 | `lib/server/tarifa.js` | `CalculadoraTarifa`: regra de cobrança (RN04, RN05) |
-| `lib/server/estadia.js` | `ServicoEstadia`: entrada, saída, cancelamento e painel (RN01, RN02, RN03, RN08, RN09) |
+| `lib/server/estadia.js` | `ServicoEstadia`: entrada, saída com desconto, cancelamento e painel (RN01, RN02, RN03, RN08, RN09, RN10) |
+| `lib/server/ocorrencia.js` | `ServicoOcorrencia`: abrir e resolver ocorrências (RN11) |
+| `routes/operador/` | Tela simplificada do manobrista: entrada, saída e ocorrência |
 | `lib/regras.js` | Compatibilidade de vaga (RN03) e mensalista ou avulso (RN09), usadas no servidor e na tela |
 | `lib/server/db.js` | `RepositorioD1` e repositórios por entidade; SQL parametrizado e lotes atômicos |
 | `lib/server/validacao.js` | Validação de placa e CPF (RN06) |
@@ -70,4 +73,4 @@ Placas da carga inicial para testar:
 | `routes/` | Páginas e form actions: `clientes`, `veiculos`, `vagas`, `tarifas`, `estadias` |
 | `lib/components/` | Ícones, placa, paginação e confirmação de exclusão |
 | `app.css` | Sistema visual próprio, sem biblioteca de componentes |
-| `hooks.server.js` | Perfil Operador/Gerente e bloqueio das rotas do Gerente |
+| `hooks.server.js` | Perfil Operador/Supervisor/Gerente e bloqueio das rotas por perfil |

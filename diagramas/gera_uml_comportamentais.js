@@ -1,4 +1,4 @@
-// A3 – SGE: Diagramas de Sequência (2), Atividades (1) e Implantação (complementar)
+// A3 – GUSTEC: Diagramas de Sequência (2), Atividades (1) e Implantação (complementar)
 // Executar: node diagramas/gera_uml_comportamentais.js   (a partir de A3_Estacionamento/)
 const path = require('path');
 const { sequencia, atividade, implantacao } = require('../../templates/lib_uml_comport');
@@ -18,7 +18,7 @@ const participantes = [
 // ---------------------------------------------------------------------------
 sequencia({
   titulo: 'GUSTEC – Diagrama de Sequência: Registrar Saída e Cobrar (UC06)',
-  legenda: 'Fluxo principal (cliente avulso) com alternativa de erro. Cálculo aplica RN04 e RN05; veículo de mensalista sai com valor 0 (RN09).',
+  legenda: 'Fluxo principal (cliente avulso) com alternativa de erro. Cálculo aplica RN04 e RN05; veículo de mensalista sai com valor 0 (RN09). O desconto (RN10), quando há, é aplicado pelo ServicoEstadia sobre o valor do passo 16.',
   largura: 1300, altura: 1300, deslocY: 100, legendaY: 1130, x0: 110, espaco: 210,
   participantes,
   passos: [
@@ -113,10 +113,10 @@ atividade({
     isento:  { tipo: 'acao',    x: 60,  y: 500, t: 'Valor = 0,00\n(RN09 ou RN04)' },
     hora1:   { tipo: 'acao',    x: 360, y: 510, t: 'Cobrar primeira hora integral' },
     horasAd: { tipo: 'acao',    x: 360, y: 590, t: 'Cobrar cada hora adicional\niniciada' },
-    teto:    { tipo: 'acao',    x: 360, y: 670, t: 'Aplicar teto da diária\na cada período de 24 h (RN05)' },
+    teto:    { tipo: 'acao',    x: 360, y: 670, t: 'Aplicar teto da diária (RN05)\ne o desconto, se houver (RN10)' },
     merge:   { tipo: 'merge',   x: 438, y: 750 },
     fork:    { tipo: 'fork',    x: 260, y: 830, w: 420 },
-    fechar:  { tipo: 'acao',    x: 150, y: 870, t: 'Fechar estadia: gravar saída,\nvalor e forma de pagamento' },
+    fechar:  { tipo: 'acao',    x: 150, y: 870, t: 'Fechar estadia: gravar saída,\nvalor, desconto e pagamento' },
     liberar: { tipo: 'acao',    x: 570, y: 870, t: 'Liberar vaga\n(status = livre)' },
     join:    { tipo: 'join',    x: 260, y: 960, w: 420 },
     recibo:  { tipo: 'acao',    x: 360, y: 1000, t: 'Emitir recibo' },
@@ -154,7 +154,7 @@ implantacao({
   legenda: 'Aplicação SvelteKit publicada como Worker na borda do Cloudflare, com persistência no D1 (SQLite gerenciado).',
   largura: 1250, altura: 1250, deslocY: 220, legendaY: 800,
   nos: {
-    cliente: { x: 60, y: 140, w: 300, h: 300, estereotipo: 'device', nome: 'Computador do Operador',
+    cliente: { x: 60, y: 140, w: 300, h: 300, estereotipo: 'device', nome: 'Celular do Operador / Computador',
       filhos: [
         { estereotipo: 'executionEnvironment', nome: 'Navegador Web', linhas: ['Chrome / Firefox / Safari'] },
         { estereotipo: 'artifact', nome: 'Páginas GUSTEC', linhas: ['HTML + CSS + JS (Svelte)', 'renderizadas no servidor'] },
@@ -162,11 +162,11 @@ implantacao({
     edge: { x: 470, y: 100, w: 340, h: 380, estereotipo: 'node', nome: 'Cloudflare Edge (Workers)',
       filhos: [
         { estereotipo: 'executionEnvironment', nome: 'Workers Runtime (V8)', linhas: ['isolates sem servidor'] },
-        { estereotipo: 'artifact', nome: 'gustec-worker', linhas: ['SvelteKit + adapter-cloudflare', 'rotas /clientes /veiculos', '/vagas /tarifas /estadias', 'lib/server: tarifa.js, db.js'] },
+        { estereotipo: 'artifact', nome: 'gustec-worker', linhas: ['SvelteKit + adapter-cloudflare', 'rotas /clientes /veiculos', '/operador /estadias /ocorrencias', 'lib/server: estadia.js, tarifa.js, db.js'] },
       ] },
     d1: { x: 920, y: 160, w: 270, h: 250, estereotipo: 'node', nome: 'Cloudflare D1',
       filhos: [
-        { estereotipo: 'database', nome: 'gustec (SQLite)', linhas: ['cliente, veiculo, vaga,', 'tarifa, estadia', 'schema.sql (DDL + DML)'] },
+        { estereotipo: 'database', nome: 'gustec (SQLite)', linhas: ['cliente, veiculo, vaga, tarifa,', 'estadia, ocorrencia', 'schema.sql (DDL + DML)'] },
       ] },
     dev: { x: 470, y: 600, w: 340, h: 170, estereotipo: 'device', nome: 'Estação de Desenvolvimento',
       filhos: [

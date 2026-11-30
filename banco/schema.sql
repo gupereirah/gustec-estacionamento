@@ -2,7 +2,7 @@
 -- GUSTEC – Sistema de Gestão de Estacionamento
 -- Script de banco de dados (DDL + DML)  |  SGBD: Cloudflare D1 (SQLite)
 -- Autor: Gustavo Pereira (RA 826212235) – USJT – Modelagem de Software – A3
--- Versão: 1.1 – 30/11/2026 (veículo avulso: cliente_id opcional)
+-- Versão: 1.2 – 30/11/2026 (veículo avulso, desconto na saída e ocorrências)
 --
 -- Execução local:   wrangler d1 execute gustec --local --file=banco/schema.sql
 -- Execução remota:  wrangler d1 execute gustec --remote --file=banco/schema.sql
@@ -14,6 +14,7 @@ PRAGMA foreign_keys = ON;
 -- ----------------------------------------------------------------------------
 -- DDL – remoção em ordem inversa de dependência (permite reexecução)
 -- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS ocorrencia;
 DROP TABLE IF EXISTS estadia;
 DROP TABLE IF EXISTS tarifa;
 DROP TABLE IF EXISTS vaga;
@@ -93,6 +94,8 @@ CREATE TABLE estadia (
     entrada             TEXT    NOT NULL DEFAULT (datetime('now')),
     saida               TEXT,
     valor_cobrado       REAL    CHECK (valor_cobrado IS NULL OR valor_cobrado >= 0),
+    -- RN10: desconto concedido na saída, em % sobre o valor calculado
+    desconto_percentual INTEGER NOT NULL DEFAULT 0 CHECK (desconto_percentual BETWEEN 0 AND 100),
     forma_pagamento     TEXT    CHECK (forma_pagamento IS NULL OR forma_pagamento IN
                                 ('dinheiro', 'pix', 'cartao_debito', 'cartao_credito')),
     status              TEXT    NOT NULL DEFAULT 'aberta'
@@ -115,6 +118,28 @@ CREATE UNIQUE INDEX idx_estadia_vaga_aberta    ON estadia (vaga_id)    WHERE sta
 -- Consultas de histórico (RF08) e painel (RF07)
 CREATE INDEX idx_estadia_entrada ON estadia (entrada);
 CREATE INDEX idx_estadia_status  ON estadia (status);
+
+-- ----------------------------------------------------------------------------
+-- OCORRENCIA – fato anormal registrado no pátio (avaria, objeto esquecido etc.)
+-- Aberta pelo operador; tratada pelo supervisor (RN11).
+-- ----------------------------------------------------------------------------
+CREATE TABLE ocorrencia (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    estadia_id    INTEGER,                                             -- NULL = não ligada a uma estadia
+    placa         TEXT    CHECK (placa IS NULL OR length(placa) = 7),
+    tipo          TEXT    NOT NULL CHECK (tipo IN ('avaria', 'objeto', 'vaga', 'outro')),
+    descricao     TEXT,
+    status        TEXT    NOT NULL DEFAULT 'aberta' CHECK (status IN ('aberta', 'resolvida')),
+    aberta_em     TEXT    NOT NULL DEFAULT (datetime('now')),
+    resolvida_em  TEXT,
+    resolucao     TEXT,
+    FOREIGN KEY (estadia_id) REFERENCES estadia (id) ON DELETE RESTRICT,
+    -- RN11: ocorrência resolvida tem data e texto de resolução
+    CHECK (status <> 'resolvida' OR (resolvida_em IS NOT NULL AND resolucao IS NOT NULL)),
+    CHECK (status <> 'aberta'    OR (resolvida_em IS NULL AND resolucao IS NULL))
+);
+
+CREATE INDEX idx_ocorrencia_status ON ocorrencia (status, aberta_em);
 
 -- ============================================================================
 -- DML – carga inicial de teste (mínimo 3 registros por entidade)
@@ -155,22 +180,32 @@ INSERT INTO tarifa (id, tipo_veiculo, valor_primeira_hora, valor_hora_adicional,
     (3, 'moto',   6.00, 3.00, 20.00, 15, '2026-07-01', 1);
 
 INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, saida, valor_cobrado,
-                     forma_pagamento, status, motivo_cancelamento) VALUES
+                     desconto_percentual, forma_pagamento, status, motivo_cancelamento) VALUES
     -- avulso, 2h10 (08:00 às 10:10 em Brasília) → 1ª hora 12 + 2 adicionais 12 = 24
-    (1, 6, 2, 2, '2026-11-20 11:00:00', '2026-11-20 13:10:00', 24.00, 'pix',            'fechada',   NULL),
+    (1, 6, 2, 2, '2026-11-20 11:00:00', '2026-11-20 13:10:00', 24.00,  0, 'pix',            'fechada',   NULL),
     -- avulso, 10 min, dentro da tolerância → isenta (RN04)
-    (2, 7, 3, 2, '2026-11-21 17:00:00', '2026-11-21 17:10:00',  0.00, NULL,             'fechada',   NULL),
+    (2, 7, 3, 2, '2026-11-21 17:00:00', '2026-11-21 17:10:00',  0.00,  0, NULL,             'fechada',   NULL),
     -- avulso, 26h → 1 diária (45) + 2h (12 + 6) = 63, limitada pela diária por período de 24h
-    (3, 7, 8, 2, '2026-11-22 12:00:00', '2026-11-23 14:00:00', 63.00, 'cartao_credito', 'fechada',   NULL),
+    (3, 7, 8, 2, '2026-11-22 12:00:00', '2026-11-23 14:00:00', 63.00,  0, 'cartao_credito', 'fechada',   NULL),
     -- cancelada: operador registrou a placa errada
-    (4, 8, 6, 3, '2026-11-25 21:30:00', NULL, NULL, NULL, 'cancelada', 'Placa registrada incorretamente'),
+    (4, 8, 6, 3, '2026-11-25 21:30:00', NULL, NULL,                    0, NULL,             'cancelada', 'Placa registrada incorretamente'),
     -- mensalista, 3h → sem cobrança por estadia (RN09)
-    (5, 3, 2, 2, '2026-11-26 12:00:00', '2026-11-26 15:00:00',  0.00, NULL,             'fechada',   NULL);
+    (5, 3, 2, 2, '2026-11-26 12:00:00', '2026-11-26 15:00:00',  0.00,  0, NULL,             'fechada',   NULL),
+    -- avulso, 1h30 → 12 + 6 = 18, com 10% de desconto (RN10) → 16,20
+    (8, 6, 3, 2, '2026-11-27 13:00:00', '2026-11-27 14:30:00', 16.20, 10, 'dinheiro',       'fechada',   NULL);
 
 -- Estadias abertas, com entrada relativa ao momento da carga (coerentes com as vagas 1 e 5 ocupadas)
 INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, status) VALUES
     (6, 1, 1, 2, datetime('now', '-3 hours', '-20 minutes'), 'aberta'),   -- mensalista
     (7, 8, 5, 3, datetime('now', '-2 hours', '-10 minutes'), 'aberta');   -- avulso (moto)
+
+INSERT INTO ocorrencia (id, estadia_id, placa, tipo, descricao, status, aberta_em, resolvida_em, resolucao) VALUES
+    (1, 3,    'STU9J01', 'objeto', 'Guarda-chuva esquecido no banco traseiro',
+        'resolvida', '2026-11-23 14:05:00', '2026-11-24 12:00:00', 'Objeto devolvido ao cliente'),
+    (2, NULL, NULL,      'vaga',   'Vaga B-3 com vazamento de óleo no piso',
+        'resolvida', '2026-11-24 13:00:00', '2026-11-24 13:30:00', 'Vaga colocada em manutenção'),
+    (3, 6,    'ABC1D23', 'avaria', 'Risco na porta dianteira esquerda, já existente na entrada',
+        'aberta',    datetime('now', '-3 hours'), NULL, NULL);
 
 -- ============================================================================
 -- Consultas de verificação (opcionais)

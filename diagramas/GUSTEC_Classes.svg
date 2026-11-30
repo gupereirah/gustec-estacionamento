@@ -1,34 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1360" viewBox="0 0 1360 1360" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1720" viewBox="0 0 1720 1720" font-family="Helvetica, Arial, sans-serif">
 <defs>
 <marker id="vazia" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L14,8 L0,16 z" fill="#fff" stroke="#000" stroke-width="1.5"/></marker>
 <marker id="aberta" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,7 L0,14" fill="none" stroke="#000" stroke-width="1.5"/></marker>
 </defs>
-<rect width="1360" height="1360" fill="#fff"/>
-<g transform="translate(0, 60)">
-<text x="680" y="30" text-anchor="middle" font-size="17" font-weight="bold">GUSTEC – Diagrama de Classes</text>
-<text x="680" y="1230" text-anchor="middle" font-size="11" fill="#555">Visibilidade: - privado, + público. Linha cheia = associação; tracejada com triângulo = realização; tracejada com seta = dependência.</text>
+<rect width="1720" height="1720" fill="#fff"/>
+<g transform="translate(0, 230)">
+<text x="860" y="30" text-anchor="middle" font-size="17" font-weight="bold">GUSTEC – Diagrama de Classes</text>
+<text x="860" y="1230" text-anchor="middle" font-size="11" fill="#555">Visibilidade: - privado, + público. Linha cheia = associação; tracejada com triângulo = realização; tracejada com seta = dependência.</text>
 <line x1="290.0" y1="168.5" x2="390.0" y2="174.6" stroke="#000" stroke-width="1.5"/>
 <text x="312.6" y="162.9" text-anchor="middle" font-size="11" font-weight="bold">0..1</text>
 <text x="368.7" y="166.3" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
 <text x="340.7" y="164.6" text-anchor="middle" font-size="11">possui</text>
-<line x1="670.0" y1="191.2" x2="780.0" y2="197.6" stroke="#000" stroke-width="1.5"/>
-<text x="692.6" y="185.5" text-anchor="middle" font-size="11" font-weight="bold">1</text>
-<text x="758.7" y="189.4" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
-<text x="725.6" y="187.4" text-anchor="middle" font-size="11">realiza</text>
-<line x1="917.7" y1="470.0" x2="927.5" y2="354.0" stroke="#000" stroke-width="1.5"/>
-<text x="908.6" y="451.1" text-anchor="middle" font-size="11" font-weight="bold">1</text>
-<text x="914.7" y="379.0" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
-<text x="911.7" y="415.1" text-anchor="middle" font-size="11">recebe</text>
-<line x1="660.1" y1="420.0" x2="780.0" y2="328.8" stroke="#000" stroke-width="1.5"/>
-<text x="670.9" y="401.9" text-anchor="middle" font-size="11" font-weight="bold">1</text>
-<text x="755.8" y="337.3" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
-<text x="713.4" y="369.6" text-anchor="middle" font-size="11">aplica-se a</text>
+<line x1="670.0" y1="193.9" x2="780.0" y2="202.5" stroke="#000" stroke-width="1.5"/>
+<text x="692.8" y="188.7" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="758.9" y="193.8" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
+<text x="725.9" y="191.3" text-anchor="middle" font-size="11">realiza</text>
+<line x1="917.9" y1="470.0" x2="926.6" y2="370.0" stroke="#000" stroke-width="1.5"/>
+<text x="908.8" y="451.1" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="913.7" y="395.0" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
+<text x="911.3" y="423.0" text-anchor="middle" font-size="11">recebe</text>
+<line x1="663.5" y1="420.0" x2="780.0" y2="333.6" stroke="#000" stroke-width="1.5"/>
+<text x="674.6" y="402.1" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="755.8" y="341.9" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
+<text x="715.2" y="372.0" text-anchor="middle" font-size="11">aplica-se a</text>
+<line x1="1100.0" y1="199.2" x2="1210.0" y2="188.3" stroke="#000" stroke-width="1.5"/>
+<text x="1120.8" y="190.1" text-anchor="middle" font-size="11" font-weight="bold">0..1</text>
+<text x="1187.0" y="183.5" text-anchor="middle" font-size="11" font-weight="bold">0..*</text>
+<line x1="1340.8" y1="520.0" x2="1343.6" y2="290.0" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
+<text x="1331.2" y="408.9" text-anchor="middle" font-size="11">«use»</text>
 <line x1="165.0" y1="1000.0" x2="165.0" y2="892.0" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#vazia)"/>
-<line x1="390.0" y1="873.3" x2="290.0" y2="852.3" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
-<text x="337.7" y="877.6" text-anchor="middle" font-size="11">«use»</text>
-<line x1="710.0" y1="888.1" x2="780.0" y2="879.9" stroke="#000" stroke-width="1.5"/>
-<text x="730.6" y="878.6" text-anchor="middle" font-size="11" font-weight="bold">1</text>
-<text x="756.9" y="875.5" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<line x1="390.0" y1="887.4" x2="290.0" y2="860.1" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
+<text x="337.1" y="888.3" text-anchor="middle" font-size="11">«use»</text>
+<line x1="710.0" y1="902.3" x2="780.0" y2="889.7" stroke="#000" stroke-width="1.5"/>
+<text x="729.7" y="891.6" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="756.4" y="886.8" text-anchor="middle" font-size="11" font-weight="bold">1</text>
 <line x1="878.9" y1="810.0" x2="648.7" y2="618.0" stroke="#000" stroke-width="1.5" stroke-dasharray="7,5" marker-end="url(#aberta)"/>
 <text x="756.7" y="726.4" text-anchor="middle" font-size="11">«use»</text>
 <rect x="40" y="70" width="250" height="182" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -59,7 +64,7 @@
 <text x="397" y="259" font-size="10.5">+ ehMensalista(): boolean</text>
 <text x="397" y="275" font-size="10.5">+ possuiEstadiaAberta(): boolean</text>
 <text x="397" y="291" font-size="10.5">+ compativelCom(vaga: Vaga): boolean</text>
-<rect x="780" y="60" width="320" height="294" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="780" y="60" width="320" height="310" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <rect x="780" y="60" width="320" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
 <text x="940" y="77" text-anchor="middle" font-size="12.5" font-weight="bold">Estadia</text>
 <text x="787" y="103" font-size="10.5">- id: int</text>
@@ -69,15 +74,16 @@
 <text x="787" y="167" font-size="10.5">- entrada: Date</text>
 <text x="787" y="183" font-size="10.5">- saida: Date</text>
 <text x="787" y="199" font-size="10.5">- valorCobrado: number</text>
-<text x="787" y="215" font-size="10.5">- formaPagamento: FormaPagamento</text>
-<text x="787" y="231" font-size="10.5">- status: StatusEstadia</text>
-<text x="787" y="247" font-size="10.5">- motivoCancelamento: string</text>
-<line x1="780" y1="258" x2="1100" y2="258" stroke="#000" stroke-width="1.5"/>
-<text x="787" y="275" font-size="10.5">+ duracaoMinutos(agora: Date): int</text>
-<text x="787" y="291" font-size="10.5">+ fechar(saida: Date, valor: number,</text>
-<text x="787" y="307" font-size="10.5">      fp: FormaPagamento): void</text>
-<text x="787" y="323" font-size="10.5">+ cancelar(motivo: string): void</text>
-<text x="787" y="339" font-size="10.5">+ estaAberta(): boolean</text>
+<text x="787" y="215" font-size="10.5">- descontoPercentual: int</text>
+<text x="787" y="231" font-size="10.5">- formaPagamento: FormaPagamento</text>
+<text x="787" y="247" font-size="10.5">- status: StatusEstadia</text>
+<text x="787" y="263" font-size="10.5">- motivoCancelamento: string</text>
+<line x1="780" y1="274" x2="1100" y2="274" stroke="#000" stroke-width="1.5"/>
+<text x="787" y="291" font-size="10.5">+ duracaoMinutos(agora: Date): int</text>
+<text x="787" y="307" font-size="10.5">+ fechar(saida: Date, valor: number,</text>
+<text x="787" y="323" font-size="10.5">      fp: FormaPagamento): void</text>
+<text x="787" y="339" font-size="10.5">+ cancelar(motivo: string): void</text>
+<text x="787" y="355" font-size="10.5">+ estaAberta(): boolean</text>
 <rect x="390" y="420" width="280" height="198" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <rect x="390" y="420" width="280" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
 <text x="530" y="437" text-anchor="middle" font-size="12.5" font-weight="bold">Tarifa</text>
@@ -122,7 +128,7 @@
 <text x="47" y="1103" font-size="10.5">+ buscar(id: int): T</text>
 <text x="47" y="1119" font-size="10.5">+ salvar(obj: T): T</text>
 <text x="47" y="1135" font-size="10.5">+ excluir(id: int): void</text>
-<rect x="390" y="800" width="320" height="214" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="390" y="800" width="320" height="262" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <rect x="390" y="800" width="320" height="26" fill="#DFF0E0" stroke="#000" stroke-width="1.5"/>
 <text x="550" y="817" text-anchor="middle" font-size="12.5" font-weight="bold">ServicoEstadia</text>
 <text x="397" y="843" font-size="10.5">- estadias: IRepositorio&lt;Estadia&gt;</text>
@@ -133,9 +139,12 @@
 <line x1="390" y1="918" x2="710" y2="918" stroke="#000" stroke-width="1.5"/>
 <text x="397" y="935" font-size="10.5">+ registrarEntrada(placa: string, vagaId: int,</text>
 <text x="397" y="951" font-size="10.5">      avulso?: DadosAvulso): Estadia</text>
-<text x="397" y="967" font-size="10.5">+ registrarSaida(id: int, fp: FormaPagamento): Estadia</text>
-<text x="397" y="983" font-size="10.5">+ cancelar(id: int, motivo: string): void</text>
-<text x="397" y="999" font-size="10.5">+ painelOcupacao(): ResumoOcupacao[]</text>
+<text x="397" y="967" font-size="10.5">+ registrarEntradaRapida(placa: string,</text>
+<text x="397" y="983" font-size="10.5">      avulso?: DadosAvulso): Estadia</text>
+<text x="397" y="999" font-size="10.5">+ registrarSaida(id: int, fp: FormaPagamento,</text>
+<text x="397" y="1015" font-size="10.5">      desconto?: int, perfil?: Perfil): Estadia</text>
+<text x="397" y="1031" font-size="10.5">+ cancelar(id: int, motivo: string): void</text>
+<text x="397" y="1047" font-size="10.5">+ painelOcupacao(): ResumoOcupacao[]</text>
 <rect x="780" y="810" width="320" height="102" fill="#fff" stroke="#000" stroke-width="1.5"/>
 <rect x="780" y="810" width="320" height="26" fill="#DFF0E0" stroke="#000" stroke-width="1.5"/>
 <text x="940" y="827" text-anchor="middle" font-size="12.5" font-weight="bold">CalculadoraTarifa</text>
@@ -143,39 +152,84 @@
 <text x="787" y="865" font-size="10.5">+ calcular(entrada: Date, saida: Date, tarifa: Tarifa): number</text>
 <text x="787" y="881" font-size="10.5">- horasCobraveis(minutos: int, toleranciaMin: int): int</text>
 <text x="787" y="897" font-size="10.5">- aplicarTetoDiaria(valor: number, tarifa: Tarifa): number</text>
-<rect x="1150" y="60" width="180" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<rect x="1150" y="60" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
-<text x="1240" y="74" text-anchor="middle" font-size="10.5">«enumeration»</text>
-<text x="1240" y="91" text-anchor="middle" font-size="12.5" font-weight="bold">TipoVeiculo</text>
-<text x="1157" y="117" font-size="10.5">CARRO</text>
-<text x="1157" y="133" font-size="10.5">MOTO</text>
-<rect x="1150" y="190" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<rect x="1150" y="190" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
-<text x="1240" y="204" text-anchor="middle" font-size="10.5">«enumeration»</text>
-<text x="1240" y="221" text-anchor="middle" font-size="12.5" font-weight="bold">TipoVaga</text>
-<text x="1157" y="247" font-size="10.5">CARRO</text>
-<text x="1157" y="263" font-size="10.5">MOTO</text>
-<text x="1157" y="279" font-size="10.5">PCD</text>
-<rect x="1150" y="335" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<rect x="1150" y="335" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
-<text x="1240" y="349" text-anchor="middle" font-size="10.5">«enumeration»</text>
-<text x="1240" y="366" text-anchor="middle" font-size="12.5" font-weight="bold">StatusVaga</text>
-<text x="1157" y="392" font-size="10.5">LIVRE</text>
-<text x="1157" y="408" font-size="10.5">OCUPADA</text>
-<text x="1157" y="424" font-size="10.5">MANUTENCAO</text>
-<rect x="1150" y="480" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<rect x="1150" y="480" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
-<text x="1240" y="494" text-anchor="middle" font-size="10.5">«enumeration»</text>
-<text x="1240" y="511" text-anchor="middle" font-size="12.5" font-weight="bold">StatusEstadia</text>
-<text x="1157" y="537" font-size="10.5">ABERTA</text>
-<text x="1157" y="553" font-size="10.5">FECHADA</text>
-<text x="1157" y="569" font-size="10.5">CANCELADA</text>
-<rect x="1150" y="625" width="180" height="120" fill="#fff" stroke="#000" stroke-width="1.5"/>
-<rect x="1150" y="625" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
-<text x="1240" y="639" text-anchor="middle" font-size="10.5">«enumeration»</text>
-<text x="1240" y="656" text-anchor="middle" font-size="12.5" font-weight="bold">FormaPagamento</text>
-<text x="1157" y="682" font-size="10.5">DINHEIRO</text>
-<text x="1157" y="698" font-size="10.5">PIX</text>
-<text x="1157" y="714" font-size="10.5">CARTAO_DEBITO</text>
-<text x="1157" y="730" font-size="10.5">CARTAO_CREDITO</text>
+<rect x="1210" y="60" width="270" height="230" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1210" y="60" width="270" height="26" fill="#E8EEF5" stroke="#000" stroke-width="1.5"/>
+<text x="1345" y="77" text-anchor="middle" font-size="12.5" font-weight="bold">Ocorrencia</text>
+<text x="1217" y="103" font-size="10.5">- id: int</text>
+<text x="1217" y="119" font-size="10.5">- estadiaId: int [0..1]</text>
+<text x="1217" y="135" font-size="10.5">- placa: string [0..1]</text>
+<text x="1217" y="151" font-size="10.5">- tipo: TipoOcorrencia</text>
+<text x="1217" y="167" font-size="10.5">- descricao: string</text>
+<text x="1217" y="183" font-size="10.5">- status: StatusOcorrencia</text>
+<text x="1217" y="199" font-size="10.5">- abertaEm: Date</text>
+<text x="1217" y="215" font-size="10.5">- resolvidaEm: Date</text>
+<text x="1217" y="231" font-size="10.5">- resolucao: string</text>
+<line x1="1210" y1="242" x2="1480" y2="242" stroke="#000" stroke-width="1.5"/>
+<text x="1217" y="259" font-size="10.5">+ estaAberta(): boolean</text>
+<text x="1217" y="275" font-size="10.5">+ resolver(resolucao: string): void</text>
+<rect x="1190" y="520" width="300" height="134" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1190" y="520" width="300" height="26" fill="#DFF0E0" stroke="#000" stroke-width="1.5"/>
+<text x="1340" y="537" text-anchor="middle" font-size="12.5" font-weight="bold">ServicoOcorrencia</text>
+<text x="1197" y="563" font-size="10.5">- ocorrencias: IRepositorio&lt;Ocorrencia&gt;</text>
+<text x="1197" y="579" font-size="10.5">- estadias: IRepositorio&lt;Estadia&gt;</text>
+<line x1="1190" y1="590" x2="1490" y2="590" stroke="#000" stroke-width="1.5"/>
+<text x="1197" y="607" font-size="10.5">+ abrir(tipo: TipoOcorrencia, placa?: string,</text>
+<text x="1197" y="623" font-size="10.5">      descricao?: string): Ocorrencia</text>
+<text x="1197" y="639" font-size="10.5">+ resolver(id: int, resolucao: string): void</text>
+<rect x="1520" y="60" width="180" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="60" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="74" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="91" text-anchor="middle" font-size="12.5" font-weight="bold">TipoVeiculo</text>
+<text x="1527" y="117" font-size="10.5">CARRO</text>
+<text x="1527" y="133" font-size="10.5">MOTO</text>
+<rect x="1520" y="190" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="190" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="204" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="221" text-anchor="middle" font-size="12.5" font-weight="bold">TipoVaga</text>
+<text x="1527" y="247" font-size="10.5">CARRO</text>
+<text x="1527" y="263" font-size="10.5">MOTO</text>
+<text x="1527" y="279" font-size="10.5">PCD</text>
+<rect x="1520" y="335" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="335" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="349" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="366" text-anchor="middle" font-size="12.5" font-weight="bold">StatusVaga</text>
+<text x="1527" y="392" font-size="10.5">LIVRE</text>
+<text x="1527" y="408" font-size="10.5">OCUPADA</text>
+<text x="1527" y="424" font-size="10.5">MANUTENCAO</text>
+<rect x="1520" y="480" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="480" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="494" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="511" text-anchor="middle" font-size="12.5" font-weight="bold">StatusEstadia</text>
+<text x="1527" y="537" font-size="10.5">ABERTA</text>
+<text x="1527" y="553" font-size="10.5">FECHADA</text>
+<text x="1527" y="569" font-size="10.5">CANCELADA</text>
+<rect x="1520" y="790" width="180" height="120" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="790" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="804" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="821" text-anchor="middle" font-size="12.5" font-weight="bold">TipoOcorrencia</text>
+<text x="1527" y="847" font-size="10.5">AVARIA</text>
+<text x="1527" y="863" font-size="10.5">OBJETO</text>
+<text x="1527" y="879" font-size="10.5">VAGA</text>
+<text x="1527" y="895" font-size="10.5">OUTRO</text>
+<rect x="1520" y="950" width="180" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="950" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="964" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="981" text-anchor="middle" font-size="12.5" font-weight="bold">StatusOcorrencia</text>
+<text x="1527" y="1007" font-size="10.5">ABERTA</text>
+<text x="1527" y="1023" font-size="10.5">RESOLVIDA</text>
+<rect x="1520" y="1080" width="180" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="1080" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="1094" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="1111" text-anchor="middle" font-size="12.5" font-weight="bold">Perfil</text>
+<text x="1527" y="1137" font-size="10.5">OPERADOR</text>
+<text x="1527" y="1153" font-size="10.5">SUPERVISOR</text>
+<text x="1527" y="1169" font-size="10.5">GERENTE</text>
+<rect x="1520" y="625" width="180" height="120" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<rect x="1520" y="625" width="180" height="40" fill="#EEE" stroke="#000" stroke-width="1.5"/>
+<text x="1610" y="639" text-anchor="middle" font-size="10.5">«enumeration»</text>
+<text x="1610" y="656" text-anchor="middle" font-size="12.5" font-weight="bold">FormaPagamento</text>
+<text x="1527" y="682" font-size="10.5">DINHEIRO</text>
+<text x="1527" y="698" font-size="10.5">PIX</text>
+<text x="1527" y="714" font-size="10.5">CARTAO_DEBITO</text>
+<text x="1527" y="730" font-size="10.5">CARTAO_CREDITO</text>
 </g></svg>
