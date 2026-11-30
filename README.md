@@ -6,6 +6,8 @@ Aluno: Gustavo Pereira (RA 826212235). Trabalho individual.
 Aplicação web que registra a entrada e a saída de veículos em um estacionamento, aloca vagas
 compatíveis, calcula o valor pela tabela de tarifas e mantém o histórico de estadias.
 
+**Aplicação publicada:** https://a3-estacionamento-gustavo.gustec.workers.dev (Cloudflare Workers + D1)
+
 ## Conteúdo
 
 | Pasta ou arquivo | O que é |
