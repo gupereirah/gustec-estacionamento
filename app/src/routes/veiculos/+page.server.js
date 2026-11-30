@@ -6,12 +6,13 @@ export async function load({ platform, url }) {
   const { veiculos, clientes } = repositorios(obterDb(platform));
   const busca = url.searchParams.get('busca')?.trim() ?? '';
   const clienteId = Number(url.searchParams.get('cliente')) || null;
+  const vinculo = ['mensalista', 'avulso'].includes(url.searchParams.get('vinculo')) ? url.searchParams.get('vinculo') : '';
   const pag = paginar(url);
   const [linhas, cliente] = await Promise.all([
-    veiculos.listarComCliente({ busca, clienteId, ...pag }),
+    veiculos.listarComCliente({ busca, clienteId, vinculo, ...pag }),
     clienteId ? clientes.buscar(clienteId) : null
   ]);
-  return { busca, cliente, ...fatiar(linhas, pag) };
+  return { busca, vinculo, cliente, ...fatiar(linhas, pag) };
 }
 
 export const actions = {

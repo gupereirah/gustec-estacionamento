@@ -101,23 +101,30 @@ export class RepositorioVeiculos extends RepositorioD1 {
     super(db, 'veiculo', ['cliente_id', 'placa', 'modelo', 'cor', 'tipo', 'pcd']);
   }
 
-  listarComCliente({ busca = '', clienteId = null, limite = TAMANHO_PAGINA, deslocamento = 0 } = {}) {
+  /** `vinculo`: '' (todos), 'mensalista' (com cliente) ou 'avulso' (sem cliente). */
+  listarComCliente({ busca = '', clienteId = null, vinculo = '', limite = TAMANHO_PAGINA, deslocamento = 0 } = {}) {
     const termo = `%${busca}%`;
     return this.consultar(
       `SELECT v.*, c.nome AS cliente,
               EXISTS (SELECT 1 FROM estadia e WHERE e.veiculo_id = v.id AND e.status = 'aberta') AS estacionado
-         FROM veiculo v JOIN cliente c ON c.id = v.cliente_id
-        WHERE (v.placa LIKE ? OR v.modelo LIKE ? OR c.nome LIKE ?)
+         FROM veiculo v LEFT JOIN cliente c ON c.id = v.cliente_id
+        WHERE (v.placa LIKE ? OR COALESCE(v.modelo, '') LIKE ? OR COALESCE(c.nome, '') LIKE ?)
           AND (? IS NULL OR v.cliente_id = ?)
+          AND (? = '' OR (? = 'mensalista' AND v.cliente_id IS NOT NULL) OR (? = 'avulso' AND v.cliente_id IS NULL))
         ORDER BY v.placa LIMIT ? OFFSET ?`,
-      [termo, termo, termo, clienteId, clienteId, limite + 1, deslocamento]
+      [termo, termo, termo, clienteId, clienteId, vinculo, vinculo, vinculo, limite + 1, deslocamento]
     );
+  }
+
+  /** «extend» Registrar Veículo Avulso: só placa e tipo, sem cliente. */
+  async registrarAvulso(placa, tipo, pcd) {
+    return this.salvar({ cliente_id: null, placa, modelo: null, cor: null, tipo, pcd: pcd ? 1 : 0 });
   }
 
   buscarPorPlaca(placa) {
     return this.db
       .prepare(
-        `SELECT v.*, c.nome AS cliente FROM veiculo v JOIN cliente c ON c.id = v.cliente_id WHERE v.placa = ?`
+        `SELECT v.*, c.nome AS cliente FROM veiculo v LEFT JOIN cliente c ON c.id = v.cliente_id WHERE v.placa = ?`
       )
       .bind(placa)
       .first();
@@ -153,6 +160,17 @@ export class RepositorioVagas extends RepositorioD1 {
       `SELECT * FROM vaga WHERE status = 'livre' AND tipo IN (${tipos.map(() => '?').join(', ')})
         ORDER BY (tipo = 'pcd') DESC, setor, numero`,
       tipos
+    );
+  }
+
+  /** RF07: todas as vagas com a placa de quem está nelas (mapa do pátio). */
+  mapa() {
+    return this.consultar(
+      `SELECT g.*, e.id AS estadia_id, v.placa, v.cliente_id
+         FROM vaga g
+         LEFT JOIN estadia e ON e.vaga_id = g.id AND e.status = 'aberta'
+         LEFT JOIN veiculo v ON v.id = e.veiculo_id
+        ORDER BY g.setor, g.numero`
     );
   }
 
@@ -229,12 +247,12 @@ export class RepositorioTarifas extends RepositorioD1 {
 }
 
 const SELECT_ESTADIA = `
-  SELECT e.*, v.placa, v.modelo, v.tipo AS tipo_veiculo, v.pcd,
+  SELECT e.*, v.placa, v.modelo, v.tipo AS tipo_veiculo, v.pcd, v.cliente_id,
          c.nome AS cliente, g.setor, g.numero AS numero_vaga, g.tipo AS tipo_vaga
     FROM estadia e
-    JOIN veiculo v ON v.id = e.veiculo_id
-    JOIN cliente c ON c.id = v.cliente_id
-    JOIN vaga g    ON g.id = e.vaga_id`;
+    JOIN veiculo v      ON v.id = e.veiculo_id
+    LEFT JOIN cliente c ON c.id = v.cliente_id   -- avulso não tem cliente
+    JOIN vaga g         ON g.id = e.vaga_id`;
 
 // Libera a vaga somente se, depois da alteração da estadia, não restar estadia aberta nela.
 const LIBERAR_VAGA = `
@@ -260,11 +278,11 @@ export class RepositorioEstadias extends RepositorioD1 {
     return this.consultar(`${SELECT_ESTADIA} WHERE e.status = 'aberta' ORDER BY e.entrada`);
   }
 
-  /** RF08: histórico por placa, cliente, período e status. */
+  /** RF08: histórico por placa, cliente, período e status. Cliente vazio inclui os avulsos. */
   historico({ placa = '', cliente = '', de = null, ate = null, status = '', limite = TAMANHO_PAGINA, deslocamento = 0 } = {}) {
     return this.consultar(
       `${SELECT_ESTADIA}
-        WHERE v.placa LIKE ? AND c.nome LIKE ?
+        WHERE v.placa LIKE ? AND COALESCE(c.nome, '') LIKE ?
           AND (? IS NULL OR e.entrada >= ?)
           AND (? IS NULL OR e.entrada < ?)
           AND (? = '' OR e.status = ?)

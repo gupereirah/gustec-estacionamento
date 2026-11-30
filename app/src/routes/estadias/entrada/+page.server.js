@@ -1,5 +1,5 @@
 // UC05 – Registrar Entrada (RF05)
-// «include» Selecionar Vaga Compatível; «extend» Cadastrar Veículo na Hora.
+// «include» Selecionar Vaga Compatível; «extend» Registrar Veículo Avulso.
 import { fail, redirect } from '@sveltejs/kit';
 import { obterDb } from '$lib/server/db.js';
 import { ErroNegocio, ServicoEstadia } from '$lib/server/estadia.js';
@@ -25,15 +25,19 @@ export const actions = {
     const vagaId = Number(form.get('vaga_id'));
     if (!vagaId) return fail(400, { erro: 'Selecione a vaga.' });
 
+    // tipo e PCD só são usados quando a placa não tem cadastro (avulso de primeira vez)
+    const avulso = form.get('tipo') ? { tipo: String(form.get('tipo')), pcd: Boolean(form.get('pcd')) } : null;
+
     const servico = new ServicoEstadia(obterDb(platform));
     let estadia;
     try {
-      estadia = await servico.registrarEntrada(placa, vagaId);
+      estadia = await servico.registrarEntrada(placa, vagaId, avulso);
     } catch (e) {
       if (e instanceof ErroNegocio) return fail(400, { erro: e.message });
       throw e;
     }
-    const msg = `Entrada registrada: ${estadia.placa} na vaga ${estadia.setor}-${estadia.numero_vaga}.`;
+    const quem = estadia.cliente_id ? 'mensalista' : 'avulso';
+    const msg = `Entrada registrada: ${estadia.placa} (${quem}) na vaga ${estadia.setor}-${estadia.numero_vaga}.`;
     redirect(303, `/?ok=${encodeURIComponent(msg)}`);
   }
 };

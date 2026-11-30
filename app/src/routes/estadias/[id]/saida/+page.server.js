@@ -8,8 +8,8 @@ import { formatarMoeda, paraSql } from '$lib/formato.js';
 export async function load({ platform, params }) {
   const servico = new ServicoEstadia(obterDb(platform));
   try {
-    const { estadia, tarifa, saida, minutos, valor } = await servico.previaSaida(Number(params.id));
-    return { estadia, tarifa, saida: paraSql(saida), minutos, valor };
+    const { estadia, tarifa, saida, minutos, valor, mensalista } = await servico.previaSaida(Number(params.id));
+    return { estadia, tarifa, saida: paraSql(saida), minutos, valor, mensalista };
   } catch (e) {
     if (e instanceof ErroNegocio) redirect(303, `/?erro=${encodeURIComponent(e.message)}`);
     throw e;
@@ -27,7 +27,11 @@ export const actions = {
       if (e instanceof ErroNegocio) return fail(400, { erro: e.message });
       throw e;
     }
-    const cobranca = estadia.valor_cobrado > 0 ? `valor cobrado ${formatarMoeda(estadia.valor_cobrado)}` : 'isenta por tolerância';
+    const cobranca = estadia.cliente_id
+      ? 'mensalista, sem cobrança'
+      : estadia.valor_cobrado > 0
+        ? `valor cobrado ${formatarMoeda(estadia.valor_cobrado)}`
+        : 'isenta por tolerância';
     const msg = `Saída registrada: ${estadia.placa}, ${cobranca}. Vaga ${estadia.setor}-${estadia.numero_vaga} liberada.`;
     redirect(303, `/?ok=${encodeURIComponent(msg)}`);
   }

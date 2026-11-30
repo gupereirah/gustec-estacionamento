@@ -9,9 +9,9 @@ const out = f => path.join(__dirname, f);
 // 1) CASOS DE USO – include: base → incluído; extend: extensão → base
 // ---------------------------------------------------------------------------
 const uc = {
-  titulo: 'SGE – Diagrama de Casos de Uso',
+  titulo: 'GUSTEC – Diagrama de Casos de Uso',
   largura: 1250, altura: 1250, deslocY: 20,
-  sistema: { x: 250, y: 30, w: 740, h: 1170, nome: 'SGE – Sistema de Gestão de Estacionamento' },
+  sistema: { x: 250, y: 30, w: 740, h: 1170, nome: 'GUSTEC – Sistema de Gestão de Estacionamento' },
   atores: {
     operador: { x: 60, y: 330, nome: 'Operador' },
     gerente:  { x: 60, y: 870, nome: 'Gerente' },
@@ -27,7 +27,7 @@ const uc = {
     vaga:     { x: 290, y: 1000, t: 'Manter Vaga' },
     tarifa:   { x: 290, y: 1110, t: 'Manter Tarifa' },
     vplaca:   { x: 730, y: 135,  t: 'Validar Placa' },
-    cadhora:  { x: 730, y: 260,  t: 'Cadastrar Veículo na Hora' },
+    cadhora:  { x: 730, y: 260,  t: 'Registrar Veículo Avulso' },
     selvaga:  { x: 730, y: 385,  t: 'Selecionar Vaga Compatível' },
     calcular: { x: 730, y: 500,  t: 'Calcular Valor' },
     isencao:  { x: 730, y: 620,  t: 'Aplicar Isenção por Tolerância' },
@@ -51,13 +51,13 @@ const uc = {
     { de: 'isencao',  para: 'calcular', tipo: 'extend' },
   ],
 };
-casoUso.gerar(uc, out('SGE_Casos_de_Uso'));
+casoUso.gerar(uc, out('GUSTEC_Casos_de_Uso'));
 
 // ---------------------------------------------------------------------------
 // 2) CLASSES – domínio, serviços, repositório e enumerações
 // ---------------------------------------------------------------------------
 const cd = {
-  titulo: 'SGE – Diagrama de Classes',
+  titulo: 'GUSTEC – Diagrama de Classes',
   legenda: 'Visibilidade: - privado, + público. Linha cheia = associação; tracejada com triângulo = realização; tracejada com seta = dependência.',
   largura: 1360, altura: 1360, deslocY: 60, legendaY: 1230,
   classes: {
@@ -65,8 +65,8 @@ const cd = {
       atributos: ['- id: int', '- nome: string', '- cpf: string', '- telefone: string', '- criadoEm: Date'],
       metodos: ['+ validarCpf(): boolean', '+ podeSerExcluido(): boolean', '+ getVeiculos(): Veiculo[]'] },
     Veiculo: { x: 390, y: 60, w: 280, nome: 'Veiculo',
-      atributos: ['- id: int', '- clienteId: int', '- placa: string', '- modelo: string', '- cor: string', '- tipo: TipoVeiculo', '- pcd: boolean', '- criadoEm: Date'],
-      metodos: ['+ validarPlaca(): boolean', '+ possuiEstadiaAberta(): boolean', '+ compativelCom(vaga: Vaga): boolean'] },
+      atributos: ['- id: int', '- clienteId: int [0..1]', '- placa: string', '- modelo: string', '- cor: string', '- tipo: TipoVeiculo', '- pcd: boolean', '- criadoEm: Date'],
+      metodos: ['+ validarPlaca(): boolean', '+ ehMensalista(): boolean', '+ possuiEstadiaAberta(): boolean', '+ compativelCom(vaga: Vaga): boolean'] },
     Estadia: { x: 780, y: 60, w: 320, nome: 'Estadia',
       atributos: ['- id: int', '- veiculoId: int', '- vagaId: int', '- tarifaId: int', '- entrada: Date', '- saida: Date', '- valorCobrado: number', '- formaPagamento: FormaPagamento', '- status: StatusEstadia', '- motivoCancelamento: string'],
       metodos: ['+ duracaoMinutos(agora: Date): int', '+ fechar(saida: Date, valor: number,', '      fp: FormaPagamento): void', '+ cancelar(motivo: string): void', '+ estaAberta(): boolean'] },
@@ -84,7 +84,7 @@ const cd = {
       metodos: ['+ listar(filtro?: object): T[]', '+ buscar(id: int): T', '+ salvar(obj: T): T', '+ excluir(id: int): void'] },
     ServicoEstadia: { x: 390, y: 800, w: 320, nome: 'ServicoEstadia', cor: '#DFF0E0',
       atributos: ['- estadias: IRepositorio<Estadia>', '- veiculos: IRepositorio<Veiculo>', '- vagas: IRepositorio<Vaga>', '- tarifas: IRepositorio<Tarifa>', '- calculadora: CalculadoraTarifa'],
-      metodos: ['+ registrarEntrada(placa: string, vagaId: int): Estadia', '+ registrarSaida(id: int, fp: FormaPagamento): Estadia', '+ cancelar(id: int, motivo: string): void', '+ painelOcupacao(): ResumoOcupacao[]'] },
+      metodos: ['+ registrarEntrada(placa: string, vagaId: int,', '      avulso?: DadosAvulso): Estadia', '+ registrarSaida(id: int, fp: FormaPagamento): Estadia', '+ cancelar(id: int, motivo: string): void', '+ painelOcupacao(): ResumoOcupacao[]'] },
     CalculadoraTarifa: { x: 780, y: 810, w: 320, nome: 'CalculadoraTarifa', cor: '#DFF0E0',
       atributos: [],
       metodos: ['+ calcular(entrada: Date, saida: Date, tarifa: Tarifa): number', '- horasCobraveis(minutos: int, toleranciaMin: int): int', '- aplicarTetoDiaria(valor: number, tarifa: Tarifa): number'] },
@@ -95,7 +95,7 @@ const cd = {
     FormaPagamento: { x: 1150, y: 625, w: 180, nome: 'FormaPagamento', estereotipo: 'enumeration', cor: '#EEE', atributos: ['DINHEIRO', 'PIX', 'CARTAO_DEBITO', 'CARTAO_CREDITO'], metodos: [] },
   },
   ligacoes: [
-    { de: 'Cliente', para: 'Veiculo', tipo: 'assoc', multDe: '1', multPara: '0..*', rotulo: 'possui' },
+    { de: 'Cliente', para: 'Veiculo', tipo: 'assoc', multDe: '0..1', multPara: '0..*', rotulo: 'possui' },
     { de: 'Veiculo', para: 'Estadia', tipo: 'assoc', multDe: '1', multPara: '0..*', rotulo: 'realiza' },
     { de: 'Vaga',    para: 'Estadia', tipo: 'assoc', multDe: '1', multPara: '0..*', rotulo: 'recebe' },
     { de: 'Tarifa',  para: 'Estadia', tipo: 'assoc', multDe: '1', multPara: '0..*', rotulo: 'aplica-se a' },
@@ -105,5 +105,5 @@ const cd = {
     { de: 'CalculadoraTarifa', para: 'Tarifa', tipo: 'dep', rotulo: '«use»' },
   ],
 };
-classes.gerar(cd, out('SGE_Classes'));
+classes.gerar(cd, out('GUSTEC_Classes'));
 console.log('ok');

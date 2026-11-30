@@ -9,7 +9,7 @@ build/
 .DS_Store
 
 # arquivos gerados (o PDF e o zip são recriados pelos scripts)
-SGE_codigo_fonte.zip
+GUSTEC_codigo_fonte.zip
 docs/documento_tecnico.html
 docs/figuras/
 

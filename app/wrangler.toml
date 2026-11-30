@@ -1,4 +1,4 @@
-# SGE – Sistema de Gestão de Estacionamento
+# GUSTEC – Sistema de Gestão de Estacionamento
 # Worker SvelteKit (adapter-cloudflare) + banco D1
 name = "a3-estacionamento-gustavo"
 main = ".svelte-kit/cloudflare/_worker.js"
@@ -11,6 +11,6 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "sge"
-# Banco D1 "sge" na conta Cloudflare pessoal (criado em 30/11/2026)
-database_id = "086091c0-3e4a-47cd-95a0-edaa0d36b638"
+database_name = "gustec"
+# Banco D1 "gustec" na conta Cloudflare pessoal (criado em 30/11/2026)
+database_id = "b8ff15e7-1236-420d-a564-8c9bb206aef7"

@@ -1,4 +1,4 @@
-"""Gera o Documento Técnico de Especificação da A3 (SGE) em PDF.
+"""Gera o Documento Técnico de Especificação da A3 (GUSTEC) em PDF.
 
 Formato exigido pelo edital: folha de rosto, Arial 12, entrelinhas 1,5, margens de 2,5 cm.
 O script monta um HTML (docs/documento_tecnico.html) e usa o Google Chrome em modo
@@ -6,7 +6,7 @@ headless para imprimir o PDF, de modo que os diagramas entram como SVG vetorial.
 
 Uso (a partir de A3_Estacionamento/):
     python3 docs/gera_documento_tecnico.py <Turma>
-Saída: A3_ModelagemSoftware_<Turma>_SGE.pdf
+Saída: A3_ModelagemSoftware_<Turma>_GUSTEC.pdf
 
 Os catálogos de requisitos são lidos de docs/requisitos.md (fonte única) e o DDL
 de banco/schema.sql.
@@ -20,7 +20,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 TURMA = sys.argv[1] if len(sys.argv) > 1 else "TURMA"
 SAIDA_HTML = RAIZ / "docs" / "documento_tecnico.html"
-SAIDA_PDF = RAIZ / f"A3_ModelagemSoftware_{TURMA}_SGE.pdf"
+SAIDA_PDF = RAIZ / f"A3_ModelagemSoftware_{TURMA}_GUSTEC.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -135,7 +135,7 @@ add("""
   <p>Período letivo: 2026/2</p>
   <div class="titulo">
     <p class="rotulo">AVALIAÇÃO INTEGRADA A3 – TRABALHO FINAL</p>
-    <h1 class="nome">SGE – Sistema de Gestão de Estacionamento</h1>
+    <h1 class="nome">GUSTEC – Sistema de Gestão de Estacionamento</h1>
     <p class="sub">Documento Técnico de Especificação</p>
   </div>
   <div class="autor">
@@ -160,12 +160,14 @@ add('<section class="pagina"><h2 class="sem-numero">Sumário</h2><ol class="suma
 # ------------------------------------------------------------- 1. introdução
 add('<h2 class="pagina">1. Introdução</h2>')
 add(p(
-    "Este documento apresenta a especificação técnica do <strong>SGE – Sistema de Gestão de "
+    "Este documento apresenta a especificação técnica do <strong>GUSTEC – Sistema de Gestão de "
     "Estacionamento</strong>, trabalho final (A3) da unidade curricular Modelagem de Software. "
-    "O SGE é uma aplicação web que controla a entrada e a saída de veículos em um estacionamento "
-    "de pequeno ou médio porte: registra a entrada, aloca uma vaga livre e compatível com o "
-    "veículo, calcula automaticamente o valor devido na saída a partir da tabela de tarifas e "
-    "mantém o histórico de estadias e pagamentos.",
+    "O GUSTEC é uma aplicação web que controla a entrada e a saída de veículos em um estacionamento "
+    "de pequeno ou médio porte: registra a entrada a partir da placa, aloca uma vaga livre e "
+    "compatível com o veículo, calcula automaticamente o valor devido na saída a partir da tabela "
+    "de tarifas e mantém o histórico de estadias e pagamentos. O sistema atende dois tipos de "
+    "cliente: o <strong>avulso</strong>, que entra apenas com a placa e paga pela tarifa, e o "
+    "<strong>mensalista</strong>, que tem cadastro e não paga por estadia.",
     "O documento percorre o mesmo caminho seguido no desenvolvimento: análise do problema, "
     "levantamento de requisitos funcionais, não funcionais e regras de negócio, modelagem com "
     "diagramas UML, projeto do banco de dados relacional normalizado até a 3ª Forma Normal e, "
@@ -195,7 +197,7 @@ add(lista([
     "em vigor quando uma cobrança foi feita, nem localizar as estadias de um cliente.",
 ]))
 add(p(
-    "O SGE trata cada um desses pontos com uma regra explícita: o cálculo é automático e testado "
+    "O GUSTEC trata cada um desses pontos com uma regra explícita: o cálculo é automático e testado "
     "(RN04 e RN05), a ocupação é consultada em um painel (RF07), a unicidade de estadia aberta "
     "por veículo e por vaga é garantida pelo próprio banco de dados (RN01 e RN02) e a tarifa é "
     "versionada, de forma que cada estadia guarda a referência à tarifa vigente na entrada.",
@@ -216,9 +218,17 @@ add(tabela([
     ["Relógio do sistema", "Ator secundário que fornece a data e a hora da entrada e da saída."],
 ], [22, 78]))
 add(p(
+    "<strong>Avulso e mensalista.</strong> O cadastro de clientes e de veículos existe apenas "
+    "para o mensalista. Na entrada, o operador digita a placa: se ela pertence a um veículo "
+    "cadastrado, o sistema reconhece o mensalista; qualquer outra placa entra como avulso, "
+    "bastando informar se é carro ou moto. O veículo avulso fica registrado só com placa e tipo, "
+    "sem cliente, o que permite reconhecê-lo em uma próxima visita e manter o histórico. Na "
+    "saída, o avulso paga pela tarifa e o mensalista não é cobrado (RN09)."
+))
+add(p(
     "<strong>Fora do escopo:</strong> autenticação de usuários com senha, integração com meios "
-    "de pagamento, cancelas e leitura automática de placas, reserva antecipada de vagas e planos "
-    "de mensalista. Na implementação, o perfil (Operador ou Gerente) é escolhido em um seletor no "
+    "de pagamento, cancelas e leitura automática de placas, reserva antecipada de vagas e o "
+    "controle financeiro da mensalidade (valor, vencimento e inadimplência). Na implementação, o perfil (Operador ou Gerente) é escolhido em um seletor no "
     "topo da tela, apenas para demonstrar a separação dos casos de uso por ator; isso não é um "
     "mecanismo de segurança e está declarado como limitação na seção 9.",
 ))
@@ -246,8 +256,8 @@ add(tabela([
     ["RF02", "UC02 Manter Veículo", "RN06, RN07", "veiculo", "<code>routes/veiculos</code>, <code>validacao.js</code>"],
     ["RF03", "UC03 Manter Vaga", "RN02", "vaga", "<code>routes/vagas</code>"],
     ["RF04", "UC04 Manter Tarifa", "RN04, RN05", "tarifa", "<code>routes/tarifas</code>"],
-    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03", "estadia, vaga", "<code>routes/estadias/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
-    ["RF06", "UC06 Registrar Saída e Cobrar", "RN04, RN05, RN08", "estadia, vaga, tarifa", "<code>routes/estadias/[id]/saida</code>, <code>ServicoEstadia.registrarSaida</code>, <code>CalculadoraTarifa</code>"],
+    ["RF05", "UC05 Registrar Entrada", "RN01, RN02, RN03, RN09", "estadia, vaga, veiculo", "<code>routes/estadias/entrada</code>, <code>ServicoEstadia.registrarEntrada</code>"],
+    ["RF06", "UC06 Registrar Saída e Cobrar", "RN04, RN05, RN08, RN09", "estadia, vaga, tarifa", "<code>routes/estadias/[id]/saida</code>, <code>ServicoEstadia.registrarSaida</code>, <code>CalculadoraTarifa</code>"],
     ["RF07", "UC07 Consultar Ocupação", "–", "vaga, estadia", "<code>routes/+page</code>, <code>ServicoEstadia.painelOcupacao</code>"],
     ["RF08", "UC08 Consultar Histórico", "–", "estadia e junções", "<code>routes/estadias</code>"],
     ["RF09", "UC09 Cancelar Estadia", "RN08", "estadia, vaga", "<code>routes/estadias/[id]/cancelar</code>, <code>ServicoEstadia.cancelar</code>"],
@@ -261,7 +271,7 @@ add(p(
 ))
 add("<h3>5.1 Diagrama de casos de uso</h3>")
 add(p(
-    "O diagrama delimita a fronteira do SGE e mostra os nove casos de uso principais, mais os "
+    "O diagrama delimita a fronteira do GUSTEC e mostra os nove casos de uso principais, mais os "
     "casos de uso de apoio ligados por inclusão e extensão. A generalização entre Gerente e "
     "Operador evita repetir associações: o Gerente herda os casos de uso do Operador."
 ))
@@ -269,19 +279,20 @@ add(tabela(UC, [9, 30, 20, 41]))
 add(lista([
     "<strong>«include»</strong> representa comportamento obrigatório: toda manutenção de veículo "
     "valida a placa; toda entrada seleciona uma vaga compatível; toda saída calcula o valor.",
-    "<strong>«extend»</strong> representa comportamento condicional: o cadastro do veículo na "
-    "hora só ocorre quando a placa informada na entrada não existe; a isenção por tolerância só "
+    "<strong>«extend»</strong> representa comportamento condicional: o registro do veículo avulso "
+    "só ocorre quando a placa informada na entrada não tem cadastro; a isenção por tolerância só "
     "ocorre quando a permanência fica dentro do limite da tarifa.",
 ]))
 add('<div class="pagina"></div>')
-add(figura_diagrama("SGE_Casos_de_Uso", "Diagrama de casos de uso do SGE.", 22.5))
+add(figura_diagrama("GUSTEC_Casos_de_Uso", "Diagrama de casos de uso do GUSTEC.", 22.5))
 
 add('<h3 class="pagina">5.2 Diagrama de classes</h3>')
 add(p(
     "O diagrama de classes separa três grupos. As <strong>classes de domínio</strong> (Cliente, "
     "Veiculo, Vaga, Tarifa e Estadia) têm atributos privados com tipo e métodos com assinatura "
     "de retorno; as associações trazem multiplicidade nos dois extremos (por exemplo, um Cliente "
-    "possui 0..* Veículos e cada Veículo pertence a exatamente 1 Cliente). As <strong>classes de "
+    "possui 0..* Veículos e cada Veículo pertence a no máximo 1 Cliente: sem cliente, o veículo é "
+    "avulso). As <strong>classes de "
     "serviço</strong> concentram as regras: <code>ServicoEstadia</code> orquestra entrada, saída, "
     "cancelamento e painel, e <code>CalculadoraTarifa</code> isola o algoritmo de cobrança. A "
     "<strong>persistência</strong> é abstraída pela interface <code>IRepositorio&lt;T&gt;</code>, "
@@ -289,7 +300,7 @@ add(p(
     "banco, o que permite testar as regras sem o Cloudflare. Cinco enumerações definem os "
     "domínios de valores usados nos atributos."
 ))
-add(figura_diagrama("SGE_Classes", "Diagrama de classes do SGE.", 15.5))
+add(figura_diagrama("GUSTEC_Classes", "Diagrama de classes do GUSTEC.", 15.5))
 
 add('<h3 class="pagina">5.3 Diagramas de sequência</h3>')
 add(p(
@@ -298,28 +309,31 @@ add(p(
     "estadia aberta, obtém a tarifa gravada na entrada, delega o cálculo à "
     "<code>CalculadoraTarifa</code> (com as chamadas internas que aplicam a RN04 e a RN05) e, por "
     "fim, grava o fechamento da estadia e a liberação da vaga em uma única transação. O fragmento "
-    "<em>alt</em> trata a ausência de estadia aberta (RN08)."
+    "<em>alt</em> trata a ausência de estadia aberta (RN08). O diagrama mostra o caso do cliente "
+    "avulso; quando o veículo é de mensalista, o serviço não aciona a calculadora e o valor é "
+    "zero (RN09)."
 ))
-add(figura_diagrama("SGE_Sequencia_Registrar_Saida", "Diagrama de sequência – Registrar Saída e Cobrar (UC06).", 17.5))
+add(figura_diagrama("GUSTEC_Sequencia_Registrar_Saida", "Diagrama de sequência – Registrar Saída e Cobrar (UC06).", 17.5))
 add('<div class="pagina"></div>')
 add(p(
     "O segundo cenário é <strong>Registrar Entrada (UC05)</strong>. O serviço localiza o veículo "
-    "pela placa (com o desvio para o cadastro na hora quando ele não existe), verifica se já há "
+    "pela placa (se ela não tem cadastro e o tipo ainda não foi informado, a tela pede o tipo para "
+    "registrar o veículo como avulso), verifica se já há "
     "estadia aberta (RN01), confere se a vaga está livre (RN02) e se é compatível com o veículo "
     "(RN03), busca a tarifa ativa do tipo e só então abre a estadia e ocupa a vaga."
 ))
-add(figura_diagrama("SGE_Sequencia_Registrar_Entrada", "Diagrama de sequência – Registrar Entrada (UC05).", 20))
+add(figura_diagrama("GUSTEC_Sequencia_Registrar_Entrada", "Diagrama de sequência – Registrar Entrada (UC05).", 20))
 
 add('<h3 class="pagina">5.4 Diagrama de atividades</h3>')
 add(p(
     "O diagrama de atividades detalha o algoritmo da regra de negócio central, a cobrança na "
     "saída. Possui nó inicial e dois nós finais, dois desvios condicionais (estadia encontrada? "
-    "e permanência dentro da tolerância?), um nó de união dos caminhos isento e cobrado e uma "
+    "e veículo de mensalista ou permanência dentro da tolerância?), um nó de união dos caminhos isento e cobrado e uma "
     "barra de divisão e junção: fechar a estadia e liberar a vaga são ações independentes que "
     "ocorrem em paralelo e precisam terminar juntas, o que na implementação corresponde às duas "
     "instruções do mesmo lote atômico do banco."
 ))
-add(figura_diagrama("SGE_Atividades_Registrar_Saida", "Diagrama de atividades – Registrar Saída e Cobrar.", 17.5))
+add(figura_diagrama("GUSTEC_Atividades_Registrar_Saida", "Diagrama de atividades – Registrar Saída e Cobrar.", 17.5))
 
 add('<h3 class="pagina">5.5 Diagrama complementar: implantação</h3>')
 add(p(
@@ -330,7 +344,7 @@ add(p(
     "conexão de rede própria. O mesmo artefato roda localmente com <code>wrangler dev</code>, que "
     "simula o ambiente de execução e o D1 em um arquivo SQLite."
 ))
-add(figura_diagrama("SGE_Implantacao", "Diagrama de implantação do SGE.", 17))
+add(figura_diagrama("GUSTEC_Implantacao", "Diagrama de implantação do GUSTEC.", 17))
 
 # ------------------------------------------------------------------- 6. dados
 add('<h2 class="pagina">6. Engenharia de banco de dados</h2>')
@@ -359,27 +373,28 @@ add(p(
 ))
 add(tabela([
     ["Entidade A", "Card.", "Relacionamento", "Card.", "Entidade B", "Leitura"],
-    ["CLIENTE", "(0,n)", "possui", "(1,1)", "VEÍCULO", "Um cliente possui zero ou muitos veículos; um veículo pertence a exatamente um cliente."],
+    ["CLIENTE", "(0,n)", "possui", "(0,1)", "VEÍCULO", "Um cliente (mensalista) possui zero ou muitos veículos; um veículo pertence a no máximo um cliente. Veículo sem cliente é avulso."],
     ["VEÍCULO", "(0,n)", "realiza", "(1,1)", "ESTADIA", "Um veículo realiza zero ou muitas estadias; uma estadia é de exatamente um veículo."],
     ["VAGA", "(0,n)", "ocupa", "(1,1)", "ESTADIA", "Uma vaga é ocupada por zero ou muitas estadias ao longo do tempo; uma estadia ocupa exatamente uma vaga."],
     ["TARIFA", "(0,n)", "aplica", "(1,1)", "ESTADIA", "Uma tarifa aplica-se a zero ou muitas estadias; uma estadia usa a tarifa vigente no momento da entrada."],
-], [13, 9, 17, 9, 13, 39]))
-add(figura_diagrama("SGE_DER_Conceitual", "Diagrama Entidade-Relacionamento (modelo conceitual).", 12.5))
+], [12, 8, 20, 8, 12, 40]))
+add(figura_diagrama("GUSTEC_DER_Conceitual", "Diagrama Entidade-Relacionamento (modelo conceitual).", 12.5))
 add('<h3 class="pagina">6.3 Modelo lógico</h3>')
 add(p(
     "No modelo lógico cada entidade vira uma tabela com chave primária substituta "
     "(<code>id</code>), e cada relacionamento 1:N vira uma chave estrangeira no lado N. Todas as "
-    "chaves estrangeiras usam <code>ON DELETE RESTRICT</code>."
+    "chaves estrangeiras usam <code>ON DELETE RESTRICT</code>. A única chave estrangeira opcional "
+    "é <code>veiculo.cliente_id</code>: nula, indica veículo avulso."
 ))
 add(tabela([
     ["Tabela", "Colunas (PK em negrito, FK em itálico)"],
     ["cliente", "<strong>id</strong>, nome, cpf (único), telefone, criado_em"],
-    ["veiculo", "<strong>id</strong>, <em>cliente_id</em> → cliente, placa (única), modelo, cor, tipo {carro, moto}, pcd {0, 1}, criado_em"],
+    ["veiculo", "<strong>id</strong>, <em>cliente_id</em> → cliente (opcional), placa (única), modelo (opcional), cor, tipo {carro, moto}, pcd {0, 1}, criado_em"],
     ["vaga", "<strong>id</strong>, setor, numero, tipo {carro, moto, pcd}, status {livre, ocupada, manutencao}; único (setor, numero)"],
     ["tarifa", "<strong>id</strong>, tipo_veiculo {carro, moto}, valor_primeira_hora, valor_hora_adicional, valor_diaria, tolerancia_min, vigente_desde, ativa {0, 1}; único (tipo_veiculo, vigente_desde)"],
     ["estadia", "<strong>id</strong>, <em>veiculo_id</em> → veiculo, <em>vaga_id</em> → vaga, <em>tarifa_id</em> → tarifa, entrada, saida, valor_cobrado, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento"],
 ], [14, 86]))
-add(figura_diagrama("SGE_Modelo_Logico", "Modelo lógico relacional (notação pé de galinha).", 13))
+add(figura_diagrama("GUSTEC_Modelo_Logico", "Modelo lógico relacional (notação pé de galinha).", 13))
 
 add('<h3 class="pagina">6.4 Comprovação de normalização até a 3FN</h3>')
 add(p(
@@ -425,6 +440,7 @@ add(tabela([
     ["RN06", "<code>UNIQUE</code> e <code>CHECK(length)</code> em <code>cpf</code> e <code>placa</code>; formato e dígitos verificadores validados na aplicação"],
     ["RN07", "<code>FOREIGN KEY ... ON DELETE RESTRICT</code> em todas as chaves estrangeiras"],
     ["RN08", "<code>CHECK</code> que amarra <code>status</code> aos campos <code>saida</code>, <code>valor_cobrado</code> e <code>motivo_cancelamento</code>"],
+    ["RN09", "<code>veiculo.cliente_id</code> opcional: preenchido indica mensalista, nulo indica avulso; a isenção é aplicada na aplicação (<code>estadia.js</code>)"],
     ["Tarifa única", "Índice único parcial <code>idx_tarifa_ativa</code>: no máximo uma tarifa ativa por tipo de veículo"],
 ], [16, 84]))
 add("<h3>6.6 Script físico e carga inicial</h3>")
@@ -435,13 +451,13 @@ add(p(
 add(tabela([
     ["Tabela", "Registros", "Observação"],
     ["cliente", "4", "Um deles sem telefone"],
-    ["veiculo", "5", "Carros, motos e um veículo PCD"],
+    ["veiculo", "8", "Cinco de mensalistas (carros, motos e um PCD) e três avulsos"],
     ["vaga", "8", "Setores A, B e C; vagas livres, ocupadas e uma em manutenção"],
     ["tarifa", "3", "Uma antiga inativa (histórico) e duas vigentes (carro e moto)"],
-    ["estadia", "6", "Três fechadas (normal, isenta por tolerância e com diária), uma cancelada e duas abertas"],
+    ["estadia", "7", "Quatro fechadas (três de avulsos e uma de mensalista, sem cobrança), uma cancelada e duas abertas"],
 ], [16, 14, 70]))
 add(p(
-    "As três estadias fechadas da carga são também casos de teste do cálculo: 2h10 de carro "
+    "As três estadias fechadas de avulsos são também casos de teste do cálculo: 2h10 de carro "
     "resulta em R$ 24,00; 10 minutos ficam dentro da tolerância e resultam em R$ 0,00; 26 horas "
     "de carro resultam em R$ 63,00 (uma diária de R$ 45,00 mais duas horas)."
 ))
@@ -459,7 +475,7 @@ add(p(
 add(tabela([
     ["Camada", "Local", "Responsabilidade"],
     ["Interface", "<code>src/routes/</code>", "Páginas Svelte e <em>form actions</em>. Leem o formulário, chamam a camada de regras e exibem o resultado."],
-    ["Regras de negócio", "<code>src/lib/server/estadia.js</code>, <code>tarifa.js</code>, <code>validacao.js</code>", "<code>ServicoEstadia</code>, <code>CalculadoraTarifa</code> e as validações de placa e CPF."],
+    ["Regras de negócio", "<code>src/lib/server/estadia.js</code>, <code>tarifa.js</code>, <code>validacao.js</code>; <code>src/lib/regras.js</code>", "<code>ServicoEstadia</code>, <code>CalculadoraTarifa</code>, validações de placa e CPF e as regras de compatibilidade de vaga e de mensalista."],
     ["Acesso a dados", "<code>src/lib/server/db.js</code>", "<code>RepositorioD1</code> e os repositórios por entidade. Todo SQL é parametrizado com <code>prepare().bind()</code>."],
 ], [18, 34, 48]))
 add("<h3>7.2 Do diagrama de classes ao código</h3>")
@@ -475,7 +491,7 @@ add(tabela([
     ["<code>ServicoEstadia</code>: registrarEntrada, registrarSaida, cancelar, painelOcupacao", "Classe <code>ServicoEstadia</code> em <code>estadia.js</code>"],
     ["<code>CalculadoraTarifa</code>: calcular, horasCobraveis, aplicarTetoDiaria", "Classe <code>CalculadoraTarifa</code> em <code>tarifa.js</code>"],
     ["<code>Veiculo.validarPlaca</code>, <code>Cliente.validarCpf</code>", "Funções <code>validarPlaca</code> e <code>validarCpf</code> em <code>validacao.js</code>"],
-    ["<code>Veiculo.compativelCom(vaga)</code>", "Função <code>compativelCom</code> em <code>estadia.js</code>"],
+    ["<code>Veiculo.compativelCom(vaga)</code>, <code>Veiculo.ehMensalista</code>", "Funções <code>compativelCom</code> e <code>ehMensalista</code> em <code>regras.js</code>, usadas pelo serviço e pela tela de entrada"],
     ["<code>Veiculo.possuiEstadiaAberta</code>", "<code>RepositorioVeiculos.possuiEstadiaAberta</code> em <code>db.js</code>"],
     ["Mensagens 17 e 22 das sequências (gravação atômica)", "<code>RepositorioEstadias.fecharEstadiaELiberarVaga</code> e <code>abrir</code>, com <code>db.batch</code>"],
     ["Enumerações (TipoVeiculo, StatusVaga etc.)", "Restrições <code>CHECK</code> no banco e rótulos em <code>src/lib/formato.js</code>"],
@@ -501,6 +517,14 @@ calcular(entrada, saida, tarifa) {
   return Math.round(valor * 100) / 100;
 }
 """))
+add(p(
+    "A calculadora vale para o cliente avulso. A decisão de não cobrar o mensalista (RN09) fica "
+    "em <code>ServicoEstadia</code>, que só aciona o cálculo quando o veículo não tem cliente:"
+))
+add(codigo("""
+const mensalista = ehMensalista(estadia);   // veículo vinculado a um cliente
+const valor = mensalista ? 0 : this.calculadora.calcular(entrada, saida, tarifa);
+"""))
 add("<h3>7.4 Persistência atômica</h3>")
 add(p(
     "Entrada, saída e cancelamento alteram duas tabelas (estadia e vaga). Para atender ao RNF06, "
@@ -521,8 +545,8 @@ return fechamento.meta.changes > 0;
 """))
 add("<h3>7.5 Operações CRUD</h3>")
 add(p(
-    "O edital exige as quatro operações CRUD em pelo menos duas entidades. O SGE as implementa "
-    "em quatro: Cliente e Veículo (entidades principais), Vaga e Tarifa. Estadia tem um fluxo "
+    "O edital exige as quatro operações CRUD em pelo menos duas entidades. O GUSTEC as implementa "
+    "em quatro: Cliente e Veículo (entidades principais, que formam o cadastro do mensalista), Vaga e Tarifa. Estadia tem um fluxo "
     "operacional próprio (abrir, fechar e cancelar), pois estadias encerradas são imutáveis (RN08)."
 ))
 add(tabela([
@@ -532,17 +556,20 @@ add(tabela([
     ["Vaga", "<code>/vagas/novo</code>", "<code>/vagas</code>", "<code>/vagas/:id</code>", "Bloqueado se ocupada ou com histórico"],
     ["Tarifa", "<code>/tarifas/novo</code> (nova versão)", "<code>/tarifas</code>", "<code>/tarifas/:id</code>, se ainda não usada", "Bloqueado se já usada em estadias"],
 ], [12, 20, 24, 20, 24]))
-add(figura("telas/04_clientes.png", "Listagem de clientes, com busca, edição e exclusão.", "15cm", False))
-add(figura("telas/05_veiculo_form.png", "Formulário de alteração de veículo.", "15cm", False))
-add("<h3>7.6 Telas do fluxo operacional</h3>")
-add(figura("telas/01_painel.png", "Painel de ocupação (RF07) com os veículos no pátio.", "15cm", False))
-add(figura("telas/02_entrada.png", "Registro de entrada (RF05): veículo PCD e vagas livres compatíveis.", "15cm", False))
-add(figura("telas/03_saida.png", "Registro de saída (RF06) com o valor calculado pela tarifa da entrada.", "15cm", False))
+add(figura("telas/05_clientes.png", "Listagem de clientes mensalistas, com busca, edição e exclusão.", "16cm", False))
+add(figura("telas/06_veiculos.png", "Listagem de veículos, com o vínculo (mensalista ou avulso) e a situação.", "16cm", False))
+add(figura("telas/07_veiculo_form.png", "Formulário de alteração de veículo de mensalista.", "16cm", False))
+add('<h3 class="pagina">7.6 Telas do fluxo operacional</h3>')
+add(figura("telas/01_painel.png", "Painel de ocupação (RF07): indicadores, mapa de vagas por setor e veículos no pátio.", "16cm", False))
+add(figura("telas/02_entrada_avulso.png", "Registro de entrada (RF05) de placa sem cadastro: cliente avulso, tipo do veículo e vagas compatíveis.", "16cm", False))
+add(figura("telas/03_saida_avulso.png", "Registro de saída (RF06) de avulso, com o valor calculado pela tarifa da entrada.", "16cm", False))
+add(figura("telas/04_saida_mensalista.png", "Registro de saída de mensalista: sem cobrança (RN09).", "16cm", False))
 add("<h3>7.7 Testes automatizados</h3>")
 add(p(
-    "O projeto tem 36 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
+    "O projeto tem 42 testes automatizados (Vitest), executados com <code>npm test</code>. Eles "
     "cobrem o cálculo da tarifa (incluindo os três casos da carga inicial e os limites de "
-    "tolerância e de diária), as validações de placa e CPF e o <code>ServicoEstadia</code>. Os "
+    "tolerância e de diária), as validações de placa e CPF e o <code>ServicoEstadia</code>, com a "
+    "entrada de avulso de primeira vez, o avulso que retorna e a saída de mensalista sem cobrança. Os "
     "testes do serviço rodam contra o <code>schema.sql</code> real, carregado em um SQLite em "
     "memória, de modo que as restrições do banco (RN01, RN02, RN07 e RN08) também são exercitadas.",
     "Além disso, os fluxos de entrada, saída, cancelamento e os quatro CRUDs foram exercitados "
@@ -557,6 +584,15 @@ npm run db:local     # executa banco/schema.sql no D1 local (tabelas + carga)
 npm run dev          # aplicação em http://localhost:5173
 npm test             # testes automatizados
 """))
+
+add(p(
+    "A aplicação também está publicada no Cloudflare Workers, e o código-fonte está em um "
+    "repositório público:"
+))
+add(lista([
+    "Aplicação: https://a3-estacionamento-gustavo.gustec.workers.dev",
+    "Código-fonte: https://github.com/gupereirah/gustec-estacionamento",
+]))
 
 # ------------------------------------------------------------- 8. ferramentas
 add('<h2 class="pagina">8. Ferramentas e Tecnologias Empregadas</h2>')
@@ -587,7 +623,7 @@ add(p(
 # -------------------------------------------------------------- 9. conclusões
 add("<h2>9. Considerações finais</h2>")
 add(p(
-    "O SGE cumpre o ciclo proposto pela disciplina: partiu de um problema real, passou pela "
+    "O GUSTEC cumpre o ciclo proposto pela disciplina: partiu de um problema real, passou pela "
     "especificação de requisitos e pela modelagem em UML, teve o banco de dados projetado e "
     "normalizado e resultou em uma aplicação funcional, na qual cada requisito pode ser "
     "rastreado até o código. A principal decisão de projeto foi colocar as regras críticas em "
@@ -596,8 +632,8 @@ add(p(
     "que os dados permaneçam consistentes mesmo sob concorrência.",
     "<strong>Limitações e trabalhos futuros.</strong> O sistema não possui autenticação: o perfil "
     "é apenas selecionado na tela. Uma evolução natural é incluir login e controle de acesso por "
-    "usuário, emissão de recibo em PDF, planos de mensalista e relatórios de faturamento por "
-    "período. A estrutura em camadas e a tarifa versionada foram pensadas para que essas "
+    "usuário, emissão de recibo em PDF, controle financeiro da mensalidade (valor, vencimento e "
+    "inadimplência) e relatórios de faturamento por período. A estrutura em camadas e a tarifa versionada foram pensadas para que essas "
     "extensões não exijam alterar o modelo já existente.",
 ))
 
@@ -663,7 +699,7 @@ figcaption { font-size: 10pt; margin-top: 4pt; }
 
 SAIDA_HTML.write_text(
     f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
-    f"<title>SGE – Documento Técnico de Especificação</title><style>{CSS}</style></head>"
+    f"<title>GUSTEC – Documento Técnico de Especificação</title><style>{CSS}</style></head>"
     f"<body>{''.join(S)}</body></html>",
     encoding="utf-8",
 )

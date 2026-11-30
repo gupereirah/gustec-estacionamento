@@ -7,7 +7,7 @@ Registro das decisões tomadas em 28/09/2026 para o Trabalho Final (A3) da disci
 | Item | Decisão |
 |---|---|
 | Modalidade | **Individual** (exige solicitação formal e anuência do professor, conforme seção 5 do edital) |
-| Tema | **Sistema de Gestão de Estacionamento (SGE)** |
+| Tema | **GUSTEC – Sistema de Gestão de Estacionamento** (até 30/11/2026 chamado SGE) |
 | Abordagem de dados | **Relacional**, normalizado até 3FN |
 | SGBD | **Cloudflare D1** (compatível com SQLite) |
 | Linguagem / framework | **JavaScript com SvelteKit** + `adapter-cloudflare` |
@@ -23,8 +23,8 @@ Registro das decisões tomadas em 28/09/2026 para o Trabalho Final (A3) da disci
 
 | Entidade | Papel |
 |---|---|
-| Cliente | Pessoa proprietária de um ou mais veículos |
-| Veículo | Placa única, tipo (carro, moto), flag PCD, pertence a um Cliente |
+| Cliente | Mensalista, proprietário de um ou mais veículos cadastrados |
+| Veículo | Placa única, tipo (carro, moto), flag PCD; pertence a um Cliente (mensalista) ou a nenhum (avulso) |
 | Vaga | Número, setor, tipo (carro, moto, PCD), status (livre, ocupada, manutenção) |
 | Tarifa | Por tipo de veículo: valor da 1ª hora, hora adicional, teto de diária, tolerância |
 | Estadia | Veículo × Vaga × Tarifa; entrada, saída, valor cobrado, forma de pagamento, status |
@@ -46,4 +46,4 @@ CRUD completo demonstrado em **Cliente** e **Veículo** (entidades principais). 
 
 ## Formatação exigida para o PDF final
 
-Difere do padrão das atividades anteriores (Calibri 11): **Arial 12, espaçamento 1,5, margens 2,5 cm**, folha de rosto com instituição, disciplina, professor, semestre, título do sistema e aluno com RA. Nome do arquivo: `A3_ModelagemSoftware_<Turma>_SGE.pdf`. Seção obrigatória "Ferramentas e Tecnologias Empregadas" declarando o uso de IA generativa.
+Difere do padrão das atividades anteriores (Calibri 11): **Arial 12, espaçamento 1,5, margens 2,5 cm**, folha de rosto com instituição, disciplina, professor, semestre, título do sistema e aluno com RA. Nome do arquivo: `A3_ModelagemSoftware_<Turma>_GUSTEC.pdf`. Seção obrigatória "Ferramentas e Tecnologias Empregadas" declarando o uso de IA generativa.

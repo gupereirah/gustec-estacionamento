@@ -14,8 +14,8 @@
 
 {#if pagina > 1 || temProxima}
   <nav class="paginacao">
-    {#if pagina > 1}<a class="botao secundario pequeno" href={link(pagina - 1)}>← Anterior</a>{/if}
+    {#if pagina > 1}<a class="botao secundario pequeno" href={link(pagina - 1)}>Anterior</a>{/if}
     <span class="suave">Página {pagina}</span>
-    {#if temProxima}<a class="botao secundario pequeno" href={link(pagina + 1)}>Próxima →</a>{/if}
+    {#if temProxima}<a class="botao secundario pequeno" href={link(pagina + 1)}>Próxima</a>{/if}
   </nav>
 {/if}

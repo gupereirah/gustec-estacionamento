@@ -1,6 +1,6 @@
-# SGE – Engenharia de Banco de Dados
+# GUSTEC – Engenharia de Banco de Dados
 
-Fonte para a seção "Engenharia de Dados" do Documento Técnico. Script físico em `banco/schema.sql`; diagramas em `diagramas/SGE_DER_Conceitual.*` e `diagramas/SGE_Modelo_Logico.*`.
+Fonte para a seção "Engenharia de Dados" do Documento Técnico. Script físico em `banco/schema.sql`; diagramas em `diagramas/GUSTEC_DER_Conceitual.*` e `diagramas/GUSTEC_Modelo_Logico.*`.
 
 ## 1. Justificativa do SGBD
 
@@ -17,7 +17,7 @@ Entidades e relacionamentos, com cardinalidade (min,max) na convenção de Heuse
 
 | Entidade A | (min,max) | Relacionamento | (min,max) | Entidade B | Leitura |
 |---|---|---|---|---|---|
-| CLIENTE | (0,n) | possui | (1,1) | VEÍCULO | Um cliente possui zero ou muitos veículos; um veículo pertence a exatamente um cliente. |
+| CLIENTE | (0,n) | possui | (0,1) | VEÍCULO | Um cliente (mensalista) possui zero ou muitos veículos; um veículo pertence a no máximo um cliente. Veículo sem cliente é avulso. |
 | VEÍCULO | (0,n) | realiza | (1,1) | ESTADIA | Um veículo realiza zero ou muitas estadias; uma estadia é de exatamente um veículo. |
 | VAGA | (0,n) | recebe (ocupa) | (1,1) | ESTADIA | Uma vaga recebe zero ou muitas estadias ao longo do tempo; uma estadia ocupa exatamente uma vaga. |
 | TARIFA | (0,n) | aplica-se | (1,1) | ESTADIA | Uma tarifa aplica-se a zero ou muitas estadias; uma estadia usa exatamente uma tarifa (a vigente no momento da entrada). |
@@ -29,7 +29,7 @@ Atributos por entidade estão no diagrama e no modelo lógico abaixo.
 | Tabela | Colunas (PK sublinhada no diagrama, FK em itálico) |
 |---|---|
 | cliente | **id**, nome, cpf (único), telefone, criado_em |
-| veiculo | **id**, *cliente_id* → cliente, placa (única), modelo, cor, tipo {carro, moto}, pcd {0,1}, criado_em |
+| veiculo | **id**, *cliente_id* → cliente (opcional: nulo = avulso), placa (única), modelo (opcional), cor, tipo {carro, moto}, pcd {0,1}, criado_em |
 | vaga | **id**, setor, numero, tipo {carro, moto, pcd}, status {livre, ocupada, manutencao}; único (setor, numero) |
 | tarifa | **id**, tipo_veiculo {carro, moto}, valor_primeira_hora, valor_hora_adicional, valor_diaria, tolerancia_min, vigente_desde, ativa {0,1}; único (tipo_veiculo, vigente_desde) |
 | estadia | **id**, *veiculo_id* → veiculo, *vaga_id* → vaga, *tarifa_id* → tarifa, entrada, saida, valor_cobrado, forma_pagamento, status {aberta, fechada, cancelada}, motivo_cancelamento |
@@ -65,15 +65,16 @@ Todas as FKs usam `ON DELETE RESTRICT`, implementando a RN07 no próprio banco.
 | RN06 | `UNIQUE` + `CHECK(length)` em `cpf` e `placa`; formato validado na aplicação |
 | RN07 | `FOREIGN KEY ... ON DELETE RESTRICT` |
 | RN08 | `CHECK` que amarra `status` aos campos `saida`, `valor_cobrado` e `motivo_cancelamento` |
+| RN09 | `veiculo.cliente_id` opcional: preenchido = mensalista, nulo = avulso; a isenção é aplicada na aplicação (`src/lib/server/estadia.js`) |
 
 ## 6. Carga inicial (DML)
 
 | Tabela | Registros | Observação |
 |---|---|---|
 | cliente | 4 | um sem telefone |
-| veiculo | 5 | carros, motos e um veículo PCD |
+| veiculo | 8 | 5 de mensalistas (carros, motos e um PCD) e 3 avulsos |
 | vaga | 8 | setores A, B e C; vagas livres, ocupadas e uma em manutenção |
 | tarifa | 3 | uma antiga inativa (histórico) e duas vigentes (carro e moto) |
-| estadia | 6 | 3 fechadas (normal, isenta por tolerância, com diária), 1 cancelada, 2 abertas |
+| estadia | 7 | 4 fechadas (avulso normal, avulso isento por tolerância, avulso com diária, mensalista sem cobrança), 1 cancelada, 2 abertas |
 
 Verificado em 28/09/2026 com `sqlite3`: script executa sem erros, `PRAGMA foreign_key_check` vazio, e os testes de violação de RN01, RN07 e tarifa duplicada são rejeitados pelo banco.

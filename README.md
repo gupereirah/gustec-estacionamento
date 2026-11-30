@@ -1,10 +1,13 @@
-# SGE – Sistema de Gestão de Estacionamento
+# GUSTEC – Sistema de Gestão de Estacionamento
 
 Trabalho final (A3) de Modelagem de Software – USJT – 2026/2 – prof. Claudio Boghi.
 Aluno: Gustavo Pereira (RA 826212235). Trabalho individual.
 
 Aplicação web que registra a entrada e a saída de veículos em um estacionamento, aloca vagas
 compatíveis, calcula o valor pela tabela de tarifas e mantém o histórico de estadias.
+
+- **Avulso:** entra só com a placa (informando se é carro ou moto) e paga pela tarifa na saída.
+- **Mensalista:** tem cadastro de cliente e de veículos e não paga por estadia.
 
 **Aplicação publicada:** https://a3-estacionamento-gustavo.gustec.workers.dev (Cloudflare Workers + D1)
 
@@ -45,20 +48,26 @@ O perfil é escolhido no canto superior direito (não há login; ver limitaçõe
 
 | Perfil | Funções |
 |---|---|
-| Operador | Painel de ocupação, registrar entrada e saída, clientes, veículos |
+| Operador | Painel de ocupação, registrar entrada e saída, clientes mensalistas e seus veículos |
 | Gerente | Tudo do Operador, mais vagas, tarifas, histórico e cancelamento de estadia |
 
-Placas da carga inicial para testar: `GHI7F89` (carro), `JKL0G12` (carro PCD), `MNO3H45` (moto)
-estão fora do pátio; `ABC1D23` e `DEF4E56` estão estacionados.
+Placas da carga inicial para testar:
+
+- Mensalistas: `ABC1D23` (no pátio), `DEF4E56` (moto), `GHI7F89`, `JKL0G12` (carro PCD), `MNO3H45` (moto).
+- Avulsos que já passaram: `PQR6I78`, `STU9J01` e `VWX2K34` (moto, no pátio).
+- Qualquer outra placa válida, como `QQQ1A11`, entra como avulso novo.
 
 ## Organização do código (`app/src`)
 
 | Arquivo | Papel |
 |---|---|
 | `lib/server/tarifa.js` | `CalculadoraTarifa`: regra de cobrança (RN04, RN05) |
-| `lib/server/estadia.js` | `ServicoEstadia`: entrada, saída, cancelamento e painel (RN01, RN02, RN03, RN08) |
+| `lib/server/estadia.js` | `ServicoEstadia`: entrada, saída, cancelamento e painel (RN01, RN02, RN03, RN08, RN09) |
+| `lib/regras.js` | Compatibilidade de vaga (RN03) e mensalista ou avulso (RN09), usadas no servidor e na tela |
 | `lib/server/db.js` | `RepositorioD1` e repositórios por entidade; SQL parametrizado e lotes atômicos |
 | `lib/server/validacao.js` | Validação de placa e CPF (RN06) |
 | `lib/server/*.test.js` | Testes (Vitest); `d1_fake.js` imita o D1 com o SQLite do Node |
 | `routes/` | Páginas e form actions: `clientes`, `veiculos`, `vagas`, `tarifas`, `estadias` |
+| `lib/components/` | Ícones, placa, paginação e confirmação de exclusão |
+| `app.css` | Sistema visual próprio, sem biblioteca de componentes |
 | `hooks.server.js` | Perfil Operador/Gerente e bloqueio das rotas do Gerente |

@@ -1,4 +1,5 @@
-// CalculadoraTarifa – regra de negócio central do SGE (RN04 e RN05).
+// CalculadoraTarifa – regra de negócio central do GUSTEC (RN04 e RN05).
+// Vale para o cliente avulso; a isenção do mensalista (RN09) é decidida no ServicoEstadia.
 // Mesmos nomes do diagrama de classes e do diagrama de sequência do UC06.
 
 const MINUTOS_POR_HORA = 60;

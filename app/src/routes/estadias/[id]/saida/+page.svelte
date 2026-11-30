@@ -1,4 +1,7 @@
 <script>
+  import { enhance } from '$app/forms';
+  import Icone from '$lib/components/Icone.svelte';
+  import Placa from '$lib/components/Placa.svelte';
   import { FORMA_PAGAMENTO, TIPO_VEICULO, formatarDataHora, formatarDuracao, formatarMoeda } from '$lib/formato.js';
 
   let { data, form } = $props();
@@ -6,48 +9,84 @@
   const t = $derived(data.tarifa);
 </script>
 
-<svelte:head><title>Saída {e.placa} – SGE</title></svelte:head>
+<svelte:head><title>Saída {e.placa} – GUSTEC</title></svelte:head>
 
-<h1>Registrar saída e cobrar</h1>
+<div class="cabecalho">
+  <div>
+    <h1>Registrar saída</h1>
+    <p class="sub">Confira os dados e confirme para liberar a vaga.</p>
+  </div>
+</div>
 
-{#if form?.erro}<p class="mensagem erro">{form.erro}</p>{/if}
+{#if form?.erro}<div class="aviso erro"><Icone nome="alerta" /> <span>{form.erro}</span></div>{/if}
 
-<div class="painel-form">
+<div class="cartao pad estreito">
+  <div class="veiculo-topo">
+    <Placa valor={e.placa} grande />
+    <div class="info">
+      <span class="etiqueta {data.mensalista ? 'mensalista' : 'avulso'}">{data.mensalista ? 'Mensalista' : 'Avulso'}</span>
+      <span class="nome">{e.cliente ?? 'Cliente avulso'}</span>
+      <span class="suave">{e.modelo ? `${e.modelo} · ` : ''}{TIPO_VEICULO[e.tipo_veiculo]}</span>
+    </div>
+  </div>
+
+  <hr class="divisor" />
+
   <dl class="resumo">
-    <dt>Placa</dt><dd>{e.placa}</dd>
-    <dt>Veículo</dt><dd>{e.modelo} – {TIPO_VEICULO[e.tipo_veiculo]}</dd>
-    <dt>Cliente</dt><dd>{e.cliente}</dd>
-    <dt>Vaga</dt><dd>{e.setor}-{e.numero_vaga}</dd>
-    <dt>Entrada</dt><dd>{formatarDataHora(e.entrada)}</dd>
-    <dt>Saída</dt><dd>{formatarDataHora(data.saida)}</dd>
-    <dt>Permanência</dt><dd>{formatarDuracao(data.minutos)}</dd>
-    <dt>Tarifa aplicada</dt>
-    <dd>
-      1ª hora {formatarMoeda(t.valor_primeira_hora)} · adicional {formatarMoeda(t.valor_hora_adicional)} ·
-      diária {formatarMoeda(t.valor_diaria)} · tolerância {t.tolerancia_min} min
-    </dd>
+    <div><dt>Vaga</dt><dd>{e.setor}-{e.numero_vaga}</dd></div>
+    <div><dt>Entrada</dt><dd>{formatarDataHora(e.entrada)}</dd></div>
+    <div><dt>Saída</dt><dd>{formatarDataHora(data.saida)}</dd></div>
+    <div><dt>Permanência</dt><dd>{formatarDuracao(data.minutos)}</dd></div>
   </dl>
 
-  <p class="suave">Valor a cobrar</p>
-  <p class="valor-grande">{formatarMoeda(data.valor)}</p>
+  <hr class="divisor" />
 
-  <form method="POST">
-    {#if data.valor > 0}
-      <label>Forma de pagamento
-        <select name="forma_pagamento" required>
-          <option value="">Selecione…</option>
-          {#each Object.entries(FORMA_PAGAMENTO) as [valor, rotulo]}
-            <option value={valor}>{rotulo}</option>
-          {/each}
-        </select>
-      </label>
+  <form method="POST" use:enhance>
+    {#if data.mensalista}
+      <div class="total isento">
+        <div>
+          <div class="rotulo">Mensalista</div>
+          <div class="valor">{formatarMoeda(0)}</div>
+        </div>
+        <span class="suave">Estadia coberta pela mensalidade (RN09)</span>
+      </div>
+    {:else if data.valor === 0}
+      <div class="total isento">
+        <div>
+          <div class="rotulo">Isento</div>
+          <div class="valor">{formatarMoeda(0)}</div>
+        </div>
+        <span class="suave">Dentro da tolerância de {t.tolerancia_min} minutos (RN04)</span>
+      </div>
     {:else}
-      <p class="mensagem ok">Dentro da tolerância de {t.tolerancia_min} minutos: saída isenta de cobrança (RN04).</p>
+      <div class="total">
+        <div>
+          <div class="rotulo">Valor a cobrar</div>
+          <div class="valor">{formatarMoeda(data.valor)}</div>
+        </div>
+        <span class="suave" style="text-align: right">
+          1ª hora {formatarMoeda(t.valor_primeira_hora)} · adicional {formatarMoeda(t.valor_hora_adicional)}<br />
+          teto da diária {formatarMoeda(t.valor_diaria)}
+        </span>
+      </div>
+
+      <div class="campo" style="margin-top: 22px">
+        <span>Forma de pagamento</span>
+        <div class="opcoes">
+          {#each Object.entries(FORMA_PAGAMENTO) as [valor, rotulo]}
+            <label class="opcao">
+              <input type="radio" name="forma_pagamento" value={valor} required />
+              <span class="caixa">{rotulo}</span>
+            </label>
+          {/each}
+        </div>
+      </div>
     {/if}
-    <p class="dica">O valor é recalculado no servidor no instante da confirmação.</p>
+
     <div class="acoes-form">
-      <button>Confirmar saída</button>
-      <a class="botao secundario" href="/">Voltar</a>
+      <button class="botao grande"><Icone nome="ok" /> Confirmar saída</button>
+      <a class="botao secundario grande" href="/">Voltar</a>
     </div>
+    <p class="dica" style="margin-top: 12px">O valor é recalculado no servidor no instante da confirmação.</p>
   </form>
 </div>

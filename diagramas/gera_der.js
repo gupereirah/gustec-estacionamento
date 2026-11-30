@@ -9,7 +9,7 @@ const out = f => path.join(__dirname, f);
 //    quantas ocorrências do relacionamento a entidade participa (convenção Heuser)
 // ---------------------------------------------------------------------------
 const der = {
-  titulo: 'SGE – Diagrama Entidade-Relacionamento (Modelo Conceitual)',
+  titulo: 'GUSTEC – Diagrama Entidade-Relacionamento (Modelo Conceitual)',
   legenda: 'Notação de Chen (brModelo). (min,max) junto à entidade = número de ocorrências do relacionamento em que uma instância participa.',
   largura: 1150, altura: 1150, deslocY: 230, legendaY: 690,
   nos: {
@@ -30,7 +30,7 @@ const der = {
   },
   ligacoes: [
     { de: 'cliente', para: 'possui',  rotDe: '(0,n)' },
-    { de: 'possui',  para: 'veiculo', rotPara: '(1,1)' },
+    { de: 'possui',  para: 'veiculo', rotPara: '(0,1)' },   // veículo avulso não tem cliente
     { de: 'veiculo', para: 'realiza', rotDe: '(0,n)' },
     { de: 'realiza', para: 'estadia', rotPara: '(1,1)' },
     { de: 'estadia', para: 'ocupa',   rotDe: '(1,1)' },
@@ -39,20 +39,20 @@ const der = {
     { de: 'aplica',  para: 'tarifa',  rotPara: '(0,n)' },
   ],
 };
-gerar(der, out('SGE_DER_Conceitual'));
+gerar(der, out('GUSTEC_DER_Conceitual'));
 
 // ---------------------------------------------------------------------------
 // 2) MODELO LÓGICO – tabelas, PK, FK e cardinalidades em pé-de-galinha
 // ---------------------------------------------------------------------------
 const logico = {
-  titulo: 'SGE – Modelo Lógico Relacional (3FN)',
-  legenda: 'PK sublinhada; FK em itálico. Notação pé-de-galinha: | um, ⟨ muitos.',
+  titulo: 'GUSTEC – Modelo Lógico Relacional (3FN)',
+  legenda: 'PK sublinhada; FK em itálico. Notação pé-de-galinha: | um, ⟨ muitos. cliente_id NULL = veículo avulso.',
   largura: 1150, altura: 1150, deslocY: 250, legendaY: 640,
   nos: {
     cliente: { x: 40, y: 120, tipo: 'tabela', titulo: 'cliente', w: 210,
       linhas: ['[PK] id : INTEGER', 'nome : TEXT', 'cpf : TEXT  UNIQUE', 'telefone : TEXT', 'criado_em : TEXT'] },
     veiculo: { x: 330, y: 100, tipo: 'tabela', titulo: 'veiculo', w: 230,
-      linhas: ['[PK] id : INTEGER', '[FK] cliente_id : INTEGER', 'placa : TEXT  UNIQUE', 'modelo : TEXT', 'cor : TEXT', 'tipo : TEXT  (carro|moto)', 'pcd : INTEGER (0|1)', 'criado_em : TEXT'] },
+      linhas: ['[PK] id : INTEGER', '[FK] cliente_id : INTEGER  NULL', 'placa : TEXT  UNIQUE', 'modelo : TEXT  NULL', 'cor : TEXT', 'tipo : TEXT  (carro|moto)', 'pcd : INTEGER (0|1)', 'criado_em : TEXT'] },
     estadia: { x: 660, y: 70, tipo: 'tabela', titulo: 'estadia', w: 260,
       linhas: ['[PK] id : INTEGER', '[FK] veiculo_id : INTEGER', '[FK] vaga_id : INTEGER', '[FK] tarifa_id : INTEGER', 'entrada : TEXT', 'saida : TEXT  NULL', 'valor_cobrado : REAL  NULL', 'forma_pagamento : TEXT  NULL', 'status : TEXT', 'motivo_cancelamento : TEXT  NULL'] },
     vaga: { x: 660, y: 400, tipo: 'tabela', titulo: 'vaga', w: 230,
@@ -61,11 +61,11 @@ const logico = {
       linhas: ['[PK] id : INTEGER', 'tipo_veiculo : TEXT  (carro|moto)', 'valor_primeira_hora : REAL', 'valor_hora_adicional : REAL', 'valor_diaria : REAL', 'tolerancia_min : INTEGER', 'vigente_desde : TEXT', 'ativa : INTEGER (0|1)'] },
   },
   ligacoes: [
-    { de: 'cliente', para: 'veiculo', cfDe: 'um', cfPara: 'muitos', rotDe: '1', rotPara: 'N' },
+    { de: 'cliente', para: 'veiculo', cfDe: 'um', cfPara: 'muitos', rotDe: '0..1', rotPara: 'N' },
     { de: 'veiculo', para: 'estadia', cfDe: 'um', cfPara: 'muitos', rotDe: '1', rotPara: 'N' },
     { de: 'vaga',    para: 'estadia', cfDe: 'um', cfPara: 'muitos', rotDe: '1', rotPara: 'N' },
     { de: 'tarifa',  para: 'estadia', cfDe: 'um', cfPara: 'muitos', rotDe: '1', rotPara: 'N' },
   ],
 };
-gerar(logico, out('SGE_Modelo_Logico'));
+gerar(logico, out('GUSTEC_Modelo_Logico'));
 console.log('ok');

@@ -8,9 +8,12 @@ import { ServicoEstadia } from './estadia.js';
 // Roda contra o script real do banco (DDL + carga inicial).
 const schema = readFileSync(resolve(process.cwd(), '../banco/schema.sql'), 'utf8');
 
-// Carga inicial: veículos 1 (ABC1D23, carro) e 2 (DEF4E56, moto) estão estacionados
-// nas vagas 1 e 5; GHI7F89 (carro), JKL0G12 (carro PCD) e MNO3H45 (moto) estão fora.
-// Vagas livres: 2, 3 e 8 (carro), 4 (PCD), 6 (moto). Vaga 7 (moto) em manutenção.
+// Carga inicial (banco/schema.sql):
+// - Mensalistas: ABC1D23 (carro, no pátio, vaga 1), DEF4E56 (moto), GHI7F89 (carro),
+//   JKL0G12 (carro PCD), MNO3H45 (moto).
+// - Avulsos: PQR6I78 e STU9J01 (carros, fora), VWX2K34 (moto, no pátio, vaga 5).
+// - Vagas livres: 2, 3 e 8 (carro), 4 (PCD), 6 (moto). Vaga 7 (moto) em manutenção.
+// - Estadias abertas: 6 (ABC1D23) e 7 (VWX2K34).
 
 let db, repos, agora, servico;
 
@@ -24,19 +27,45 @@ beforeEach(() => {
 const rejeita = (promessa, codigo) => expect(promessa).rejects.toMatchObject({ name: 'ErroNegocio', codigo });
 
 describe('ServicoEstadia.registrarEntrada (UC05)', () => {
-  it('abre a estadia com a tarifa ativa e ocupa a vaga', async () => {
+  it('mensalista: abre a estadia com a tarifa ativa e ocupa a vaga', async () => {
     const e = await servico.registrarEntrada('ghi-7f89', 2);
     expect(e).toMatchObject({ placa: 'GHI7F89', vaga_id: 2, tarifa_id: 2, status: 'aberta', entrada: '2026-11-30 12:00:00' });
+    expect(e.cliente).toBe('Bruno Lima Ferreira');
     expect((await repos.vagas.buscar(2)).status).toBe('ocupada');
   });
 
-  it('placa inválida e veículo não cadastrado', async () => {
-    await rejeita(servico.registrarEntrada('XX', 2), 'PLACA');
-    await rejeita(servico.registrarEntrada('ZZZ9Z99', 2), 'VEICULO_NAO_CADASTRADO');
+  it('avulso novo: registra o veículo só com placa e tipo, sem cliente', async () => {
+    const e = await servico.registrarEntrada('zzz9z99', 6, { tipo: 'moto' });
+    expect(e).toMatchObject({ placa: 'ZZZ9Z99', tipo_veiculo: 'moto', cliente_id: null, cliente: null, tarifa_id: 3 });
+    expect(await repos.veiculos.buscarPorPlaca('ZZZ9Z99')).toMatchObject({ cliente_id: null, modelo: null, tipo: 'moto', pcd: 0 });
   });
 
-  it('RN01: veículo com estadia aberta não entra de novo', async () => {
+  it('avulso que volta: a placa já existe e entra sem informar o tipo', async () => {
+    const e = await servico.registrarEntrada('PQR6I78', 3);
+    expect(e).toMatchObject({ placa: 'PQR6I78', cliente_id: null, status: 'aberta' });
+  });
+
+  it('avulso novo sem tipo é recusado e nada é gravado', async () => {
+    await rejeita(servico.registrarEntrada('ZZZ9Z99', 2), 'TIPO_AVULSO');
+    await rejeita(servico.registrarEntrada('ZZZ9Z99', 2, { tipo: 'caminhao' }), 'TIPO_AVULSO');
+    expect(await repos.veiculos.buscarPorPlaca('ZZZ9Z99')).toBeNull();
+  });
+
+  it('avulso novo em vaga incompatível não deixa veículo órfão', async () => {
+    await rejeita(servico.registrarEntrada('ZZZ9Z99', 6, { tipo: 'carro' }), 'RN03'); // carro em vaga de moto
+    await rejeita(servico.registrarEntrada('ZZZ9Z99', 4, { tipo: 'carro' }), 'RN03'); // carro comum em vaga PCD
+    expect(await repos.veiculos.buscarPorPlaca('ZZZ9Z99')).toBeNull();
+    const e = await servico.registrarEntrada('ZZZ9Z99', 4, { tipo: 'carro', pcd: true });
+    expect(e.tipo_vaga).toBe('pcd');
+  });
+
+  it('placa inválida', async () => {
+    await rejeita(servico.registrarEntrada('XX', 2), 'PLACA');
+  });
+
+  it('RN01: veículo com estadia aberta não entra de novo (mensalista ou avulso)', async () => {
     await rejeita(servico.registrarEntrada('ABC1D23', 2), 'RN01');
+    await rejeita(servico.registrarEntrada('VWX2K34', 6), 'RN01');
   });
 
   it('RN02: vaga ocupada ou em manutenção é recusada', async () => {
@@ -57,35 +86,45 @@ describe('ServicoEstadia.registrarEntrada (UC05)', () => {
     await rejeita(servico.registrarEntrada('MNO3H45', 6), 'TARIFA');
   });
 
-  it('prepararEntrada lista só vagas livres e compatíveis', async () => {
-    const comum = await servico.prepararEntrada('GHI7F89');
-    expect(comum.vagas.map((v) => v.id)).toEqual([2, 3, 8]);
-    const pcd = await servico.prepararEntrada('JKL0G12');
-    expect(pcd.vagas.map((v) => v.id)).toEqual([4, 2, 3, 8]); // vaga PCD primeiro
+  it('prepararEntrada devolve o veículo (ou null) e as vagas livres', async () => {
+    const mensalista = await servico.prepararEntrada('GHI7F89');
+    expect(mensalista.veiculo.cliente).toBe('Bruno Lima Ferreira');
+    expect(mensalista.vagas.map((v) => v.id)).toEqual([4, 2, 3, 6, 8]); // PCD primeiro
     const estacionado = await servico.prepararEntrada('ABC1D23');
     expect(estacionado).toMatchObject({ jaEstacionado: true, vagas: [] });
-    expect((await servico.prepararEntrada('ZZZ9Z99')).veiculo).toBeNull();
+    const novo = await servico.prepararEntrada('ZZZ9Z99');
+    expect(novo.veiculo).toBeNull();
+    expect(novo.vagas).toHaveLength(5);
   });
 });
 
 describe('ServicoEstadia.registrarSaida (UC06)', () => {
-  it('calcula o valor, fecha a estadia e libera a vaga', async () => {
-    const aberta = await servico.registrarEntrada('GHI7F89', 2);
+  it('avulso: calcula o valor, fecha a estadia e libera a vaga', async () => {
+    const aberta = await servico.registrarEntrada('PQR6I78', 2);
     agora = new Date('2026-11-30T14:10:00Z'); // 2h10 depois
     const fechada = await servico.registrarSaida(aberta.id, 'pix');
     expect(fechada).toMatchObject({ status: 'fechada', valor_cobrado: 24, forma_pagamento: 'pix', saida: '2026-11-30 14:10:00' });
     expect((await repos.vagas.buscar(2)).status).toBe('livre');
   });
 
-  it('RN04: dentro da tolerância sai com valor zero e sem forma de pagamento', async () => {
+  it('RN09: mensalista sai sem cobrança, qualquer que seja a permanência', async () => {
     const aberta = await servico.registrarEntrada('GHI7F89', 2);
+    agora = new Date('2026-12-01T18:00:00Z'); // 30 horas depois
+    const previa = await servico.previaSaida(aberta.id);
+    expect(previa).toMatchObject({ mensalista: true, valor: 0, minutos: 1800 });
+    const fechada = await servico.registrarSaida(aberta.id, 'pix');
+    expect(fechada).toMatchObject({ status: 'fechada', valor_cobrado: 0, forma_pagamento: null });
+  });
+
+  it('RN04: avulso dentro da tolerância sai com valor zero e sem forma de pagamento', async () => {
+    const aberta = await servico.registrarEntrada('PQR6I78', 2);
     agora = new Date('2026-11-30T12:10:00Z');
     const fechada = await servico.registrarSaida(aberta.id, '');
     expect(fechada).toMatchObject({ status: 'fechada', valor_cobrado: 0, forma_pagamento: null });
   });
 
-  it('exige forma de pagamento válida quando há valor a cobrar', async () => {
-    const aberta = await servico.registrarEntrada('GHI7F89', 2);
+  it('avulso: exige forma de pagamento válida quando há valor a cobrar', async () => {
+    const aberta = await servico.registrarEntrada('PQR6I78', 2);
     agora = new Date('2026-11-30T13:00:00Z');
     await rejeita(servico.registrarSaida(aberta.id, ''), 'PAGAMENTO');
     await rejeita(servico.registrarSaida(aberta.id, 'cheque'), 'PAGAMENTO');
@@ -93,7 +132,7 @@ describe('ServicoEstadia.registrarSaida (UC06)', () => {
   });
 
   it('usa a tarifa gravada na entrada, mesmo que outra versão passe a valer depois', async () => {
-    const aberta = await servico.registrarEntrada('GHI7F89', 2);
+    const aberta = await servico.registrarEntrada('PQR6I78', 2);
     await repos.tarifas.criarVersao({
       tipo_veiculo: 'carro', valor_primeira_hora: 100, valor_hora_adicional: 50,
       valor_diaria: 500, tolerancia_min: 0, vigente_desde: '2026-11-30'
@@ -111,15 +150,15 @@ describe('ServicoEstadia.registrarSaida (UC06)', () => {
 
 describe('ServicoEstadia.cancelar (UC09)', () => {
   it('cancela sem cobrança, grava o motivo e libera a vaga', async () => {
-    await servico.cancelar(5, 'Placa registrada incorretamente');
-    expect(await repos.estadias.buscar(5)).toMatchObject({
+    await servico.cancelar(6, 'Placa registrada incorretamente');
+    expect(await repos.estadias.buscar(6)).toMatchObject({
       status: 'cancelada', valor_cobrado: null, motivo_cancelamento: 'Placa registrada incorretamente'
     });
     expect((await repos.vagas.buscar(1)).status).toBe('livre');
   });
 
   it('motivo é obrigatório e só estadia aberta pode ser cancelada (RN08)', async () => {
-    await rejeita(servico.cancelar(5, '  '), 'MOTIVO');
+    await rejeita(servico.cancelar(6, '  '), 'MOTIVO');
     await rejeita(servico.cancelar(1, 'Teste de cancelamento'), 'RN08');
   });
 });
@@ -129,6 +168,13 @@ describe('ServicoEstadia.painelOcupacao (UC07)', () => {
     const painel = await servico.painelOcupacao();
     expect(painel).toContainEqual({ setor: 'A', tipo: 'carro', livres: 2, ocupadas: 1, manutencao: 0, total: 3 });
     expect(painel).toContainEqual({ setor: 'B', tipo: 'moto', livres: 1, ocupadas: 1, manutencao: 1, total: 3 });
+  });
+
+  it('mapa traz a placa de quem ocupa cada vaga', async () => {
+    const mapa = await repos.vagas.mapa();
+    expect(mapa).toHaveLength(8);
+    expect(mapa.find((v) => v.id === 1)).toMatchObject({ status: 'ocupada', placa: 'ABC1D23', estadia_id: 6 });
+    expect(mapa.find((v) => v.id === 2)).toMatchObject({ status: 'livre', placa: null });
   });
 });
 
@@ -141,6 +187,7 @@ describe('restrições do esquema (última barreira)', () => {
   it('RN07: cliente com veículos e veículo com estadias não podem ser excluídos', async () => {
     await expect(repos.clientes.excluir(1)).rejects.toThrow(/FOREIGN KEY/);
     await expect(repos.veiculos.excluir(1)).rejects.toThrow(/FOREIGN KEY/);
+    await expect(repos.veiculos.excluir(6)).rejects.toThrow(/FOREIGN KEY/); // avulso com histórico
   });
 });
 

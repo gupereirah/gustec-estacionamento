@@ -17,8 +17,8 @@ const participantes = [
 // SEQ 1 – Registrar Saída e Cobrar (UC06, caso de uso mais crítico)
 // ---------------------------------------------------------------------------
 sequencia({
-  titulo: 'SGE – Diagrama de Sequência: Registrar Saída e Cobrar (UC06)',
-  legenda: 'Fluxo principal com alternativa de erro. Cálculo aplica RN04 (tolerância) e RN05 (1ª hora, hora adicional, teto de diária).',
+  titulo: 'GUSTEC – Diagrama de Sequência: Registrar Saída e Cobrar (UC06)',
+  legenda: 'Fluxo principal (cliente avulso) com alternativa de erro. Cálculo aplica RN04 e RN05; veículo de mensalista sai com valor 0 (RN09).',
   largura: 1300, altura: 1300, deslocY: 100, legendaY: 1130, x0: 110, espaco: 210,
   participantes,
   passos: [
@@ -48,26 +48,26 @@ sequencia({
     { de: 'tela', para: 'op',   t: '22. exibir recibo', tipo: 'ret' },
     { fim: true },
   ],
-}, out('SGE_Sequencia_Registrar_Saida'));
+}, out('GUSTEC_Sequencia_Registrar_Saida'));
 
 // ---------------------------------------------------------------------------
 // SEQ 2 – Registrar Entrada (UC05)
 // ---------------------------------------------------------------------------
 sequencia({
-  titulo: 'SGE – Diagrama de Sequência: Registrar Entrada (UC05)',
-  legenda: 'Valida RN01 (uma estadia aberta por veículo), RN02 (vaga livre) e RN03 (tipo compatível) antes de gravar.',
+  titulo: 'GUSTEC – Diagrama de Sequência: Registrar Entrada (UC05)',
+  legenda: 'Valida RN01, RN02 e RN03 antes de gravar. Placa sem cadastro entra como avulso: o veículo é gravado só com placa e tipo, sem cliente.',
   largura: 1300, altura: 1400, deslocY: 30, legendaY: 1350, x0: 110, espaco: 210,
   participantes: participantes.filter(p => p.k !== 'calc'),
   passos: [
     { de: 'op',   para: 'tela', t: '1. informar placa e vaga', tipo: 'sync' },
-    { de: 'tela', para: 'srv',  t: '2. registrarEntrada(placa, vagaId)', tipo: 'sync' },
+    { de: 'tela', para: 'srv',  t: '2. registrarEntrada(placa, vagaId, avulso?)', tipo: 'sync' },
     { de: 'srv',  para: 'repo', t: '3. buscarVeiculoPorPlaca(placa)', tipo: 'sync' },
     { de: 'repo', para: 'db',   t: '4. SELECT * FROM veiculo WHERE placa=?', tipo: 'sync' },
     { de: 'db',   para: 'repo', t: '5. linha | vazio', tipo: 'ret' },
     { de: 'repo', para: 'srv',  t: '6. veiculo | null', tipo: 'ret' },
-    { frag: 'alt', cond: '[veiculo == null]  («extend» Cadastrar Veículo na Hora)', de: 'op', para: 'db', ate: 9 },
-    { de: 'srv',  para: 'tela', t: '7. solicitarCadastro(placa)', tipo: 'ret' },
-    { de: 'tela', para: 'op',   t: '8. exibir formulário de veículo', tipo: 'ret' },
+    { frag: 'alt', cond: '[veiculo == null e tipo não informado]  («extend» Registrar Veículo Avulso)', de: 'op', para: 'db', ate: 9 },
+    { de: 'srv',  para: 'tela', t: '7. solicitarTipoDoVeiculo(placa)', tipo: 'ret' },
+    { de: 'tela', para: 'op',   t: '8. pedir tipo (carro | moto) do avulso', tipo: 'ret' },
     { fim: true },
     { de: 'srv',  para: 'repo', t: '9. possuiEstadiaAberta(veiculoId)', tipo: 'sync' },
     { de: 'repo', para: 'db',   t: '10. SELECT 1 FROM estadia WHERE veiculo_id=? AND status=aberta', tipo: 'sync' },
@@ -92,14 +92,14 @@ sequencia({
     { de: 'tela', para: 'op',   t: '27. exibir ticket de entrada', tipo: 'ret' },
     { fim: true },
   ],
-}, out('SGE_Sequencia_Registrar_Entrada'));
+}, out('GUSTEC_Sequencia_Registrar_Entrada'));
 
 // ---------------------------------------------------------------------------
 // ATIVIDADES – Registrar Saída e Cobrar (regra de negócio central)
 // ---------------------------------------------------------------------------
 atividade({
-  titulo: 'SGE – Diagrama de Atividades: Registrar Saída e Cobrar',
-  legenda: 'Desvios condicionais para RN08 e RN04; barra de divisão/junção para fechar a estadia e liberar a vaga em paralelo.',
+  titulo: 'GUSTEC – Diagrama de Atividades: Registrar Saída e Cobrar',
+  legenda: 'Desvios condicionais para RN08, RN09 (mensalista) e RN04 (tolerância); barra de divisão/junção para fechar a estadia e liberar a vaga em paralelo.',
   largura: 1250, altura: 1250, deslocY: 0, legendaY: 1235,
   nos: {
     ini:     { tipo: 'inicio',  x: 448, y: 60 },
@@ -109,8 +109,8 @@ atividade({
     erro:    { tipo: 'acao',    x: 60,  y: 268, t: 'Exibir erro: veículo sem\nestadia aberta (RN08)' },
     fimErro: { tipo: 'fim',     x: 146, y: 360 },
     minutos: { tipo: 'acao',    x: 360, y: 350, t: 'Calcular minutos de\npermanência (agora − entrada)' },
-    d2:      { tipo: 'decisao', x: 438, y: 430, t: 'minutos ≤ tolerância?', tx: 135, ty: 20 },
-    isento:  { tipo: 'acao',    x: 60,  y: 500, t: 'Valor = 0,00\n(isenção RN04)' },
+    d2:      { tipo: 'decisao', x: 438, y: 430, t: 'mensalista ou minutos ≤ tolerância?', tx: 135, ty: 20 },
+    isento:  { tipo: 'acao',    x: 60,  y: 500, t: 'Valor = 0,00\n(RN09 ou RN04)' },
     hora1:   { tipo: 'acao',    x: 360, y: 510, t: 'Cobrar primeira hora integral' },
     horasAd: { tipo: 'acao',    x: 360, y: 590, t: 'Cobrar cada hora adicional\niniciada' },
     teto:    { tipo: 'acao',    x: 360, y: 670, t: 'Aplicar teto da diária\na cada período de 24 h (RN05)' },
@@ -144,29 +144,29 @@ atividade({
     { de: 'join', para: 'recibo' },
     { de: 'recibo', para: 'fim' },
   ],
-}, out('SGE_Atividades_Registrar_Saida'));
+}, out('GUSTEC_Atividades_Registrar_Saida'));
 
 // ---------------------------------------------------------------------------
 // IMPLANTAÇÃO – diagrama complementar
 // ---------------------------------------------------------------------------
 implantacao({
-  titulo: 'SGE – Diagrama de Implantação',
+  titulo: 'GUSTEC – Diagrama de Implantação',
   legenda: 'Aplicação SvelteKit publicada como Worker na borda do Cloudflare, com persistência no D1 (SQLite gerenciado).',
   largura: 1250, altura: 1250, deslocY: 220, legendaY: 800,
   nos: {
     cliente: { x: 60, y: 140, w: 300, h: 300, estereotipo: 'device', nome: 'Computador do Operador',
       filhos: [
         { estereotipo: 'executionEnvironment', nome: 'Navegador Web', linhas: ['Chrome / Firefox / Safari'] },
-        { estereotipo: 'artifact', nome: 'Páginas SGE', linhas: ['HTML + CSS + JS (Svelte)', 'renderizadas no servidor'] },
+        { estereotipo: 'artifact', nome: 'Páginas GUSTEC', linhas: ['HTML + CSS + JS (Svelte)', 'renderizadas no servidor'] },
       ] },
     edge: { x: 470, y: 100, w: 340, h: 380, estereotipo: 'node', nome: 'Cloudflare Edge (Workers)',
       filhos: [
         { estereotipo: 'executionEnvironment', nome: 'Workers Runtime (V8)', linhas: ['isolates sem servidor'] },
-        { estereotipo: 'artifact', nome: 'sge-worker', linhas: ['SvelteKit + adapter-cloudflare', 'rotas /clientes /veiculos', '/vagas /tarifas /estadias', 'lib/server: tarifa.js, db.js'] },
+        { estereotipo: 'artifact', nome: 'gustec-worker', linhas: ['SvelteKit + adapter-cloudflare', 'rotas /clientes /veiculos', '/vagas /tarifas /estadias', 'lib/server: tarifa.js, db.js'] },
       ] },
     d1: { x: 920, y: 160, w: 270, h: 250, estereotipo: 'node', nome: 'Cloudflare D1',
       filhos: [
-        { estereotipo: 'database', nome: 'sge (SQLite)', linhas: ['cliente, veiculo, vaga,', 'tarifa, estadia', 'schema.sql (DDL + DML)'] },
+        { estereotipo: 'database', nome: 'gustec (SQLite)', linhas: ['cliente, veiculo, vaga,', 'tarifa, estadia', 'schema.sql (DDL + DML)'] },
       ] },
     dev: { x: 470, y: 600, w: 340, h: 170, estereotipo: 'device', nome: 'Estação de Desenvolvimento',
       filhos: [
@@ -179,6 +179,6 @@ implantacao({
     { de: 'dev', para: 'edge', t: '«deploy» wrangler', tracejada: true, dx: 90 },
     { de: 'dev', para: 'd1', t: '«deploy» schema.sql', tracejada: true, dx: 60, dy: 10 },
   ],
-}, out('SGE_Implantacao'));
+}, out('GUSTEC_Implantacao'));
 
 console.log('ok');

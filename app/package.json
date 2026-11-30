@@ -1,16 +1,16 @@
 {
-  "name": "sge-estacionamento",
+  "name": "gustec-estacionamento",
   "version": "1.0.0",
   "private": true,
-  "description": "SGE – Sistema de Gestão de Estacionamento (A3 Modelagem de Software – USJT)",
+  "description": "GUSTEC – Sistema de Gestão de Estacionamento (A3 Modelagem de Software – USJT)",
   "type": "module",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "db:local": "wrangler d1 execute sge --local --file=../banco/schema.sql",
-    "db:remote": "wrangler d1 execute sge --remote --file=../banco/schema.sql",
+    "db:local": "wrangler d1 execute gustec --local --file=../banco/schema.sql",
+    "db:remote": "wrangler d1 execute gustec --remote --yes --file=../banco/schema.sql",
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {

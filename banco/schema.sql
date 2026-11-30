@@ -1,12 +1,12 @@
 -- ============================================================================
--- SGE – Sistema de Gestão de Estacionamento
+-- GUSTEC – Sistema de Gestão de Estacionamento
 -- Script de banco de dados (DDL + DML)  |  SGBD: Cloudflare D1 (SQLite)
 -- Autor: Gustavo Pereira (RA 826212235) – USJT – Modelagem de Software – A3
--- Versão: 1.0 – 28/09/2026
+-- Versão: 1.1 – 30/11/2026 (veículo avulso: cliente_id opcional)
 --
--- Execução local:   wrangler d1 execute sge --local --file=banco/schema.sql
--- Execução remota:  wrangler d1 execute sge --remote --file=banco/schema.sql
--- Teste rápido:     sqlite3 sge.db < banco/schema.sql
+-- Execução local:   wrangler d1 execute gustec --local --file=banco/schema.sql
+-- Execução remota:  wrangler d1 execute gustec --remote --file=banco/schema.sql
+-- Teste rápido:     sqlite3 gustec.db < banco/schema.sql
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
@@ -21,7 +21,7 @@ DROP TABLE IF EXISTS veiculo;
 DROP TABLE IF EXISTS cliente;
 
 -- ----------------------------------------------------------------------------
--- CLIENTE – proprietário dos veículos
+-- CLIENTE – mensalista, proprietário de veículos cadastrados
 -- ----------------------------------------------------------------------------
 CREATE TABLE cliente (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,13 +32,13 @@ CREATE TABLE cliente (
 );
 
 -- ----------------------------------------------------------------------------
--- VEICULO – pertence a exatamente um cliente
+-- VEICULO – de um cliente mensalista ou avulso (sem cliente)
 -- ----------------------------------------------------------------------------
 CREATE TABLE veiculo (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    cliente_id  INTEGER NOT NULL,
+    cliente_id  INTEGER,                                               -- NULL = veículo avulso
     placa       TEXT    NOT NULL UNIQUE CHECK (length(placa) = 7),     -- RN06
-    modelo      TEXT    NOT NULL,
+    modelo      TEXT,                                                  -- opcional no avulso
     cor         TEXT,
     tipo        TEXT    NOT NULL CHECK (tipo IN ('carro', 'moto')),
     pcd         INTEGER NOT NULL DEFAULT 0 CHECK (pcd IN (0, 1)),
@@ -127,12 +127,16 @@ INSERT INTO cliente (id, nome, cpf, telefone) VALUES
     (3, 'Carla Mendes Rocha',  '34567890175', '11987650003'),
     (4, 'Diego Santos Alves',  '45678901249', NULL);
 
+-- Veículos 1 a 5 são de mensalistas; 6 a 8 são avulsos (entraram só com placa e tipo)
 INSERT INTO veiculo (id, cliente_id, placa, modelo, cor, tipo, pcd) VALUES
-    (1, 1, 'ABC1D23', 'Fiat Argo',        'Prata',  'carro', 0),
-    (2, 1, 'DEF4E56', 'Honda CG 160',     'Preta',  'moto',  0),
-    (3, 2, 'GHI7F89', 'Toyota Corolla',   'Branco', 'carro', 0),
-    (4, 3, 'JKL0G12', 'Chevrolet Onix',   'Azul',   'carro', 1),
-    (5, 4, 'MNO3H45', 'Yamaha Fazer 250', 'Vermelha','moto', 0);
+    (1, 1,    'ABC1D23', 'Fiat Argo',        'Prata',    'carro', 0),
+    (2, 1,    'DEF4E56', 'Honda CG 160',     'Preta',    'moto',  0),
+    (3, 2,    'GHI7F89', 'Toyota Corolla',   'Branco',   'carro', 0),
+    (4, 3,    'JKL0G12', 'Chevrolet Onix',   'Azul',     'carro', 1),
+    (5, 4,    'MNO3H45', 'Yamaha Fazer 250', 'Vermelha', 'moto',  0),
+    (6, NULL, 'PQR6I78', NULL,               NULL,       'carro', 0),
+    (7, NULL, 'STU9J01', NULL,               NULL,       'carro', 0),
+    (8, NULL, 'VWX2K34', NULL,               NULL,       'moto',  0);
 
 INSERT INTO vaga (id, setor, numero, tipo, status) VALUES
     (1, 'A', 1, 'carro', 'ocupada'),
@@ -152,23 +156,27 @@ INSERT INTO tarifa (id, tipo_veiculo, valor_primeira_hora, valor_hora_adicional,
 
 INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, saida, valor_cobrado,
                      forma_pagamento, status, motivo_cancelamento) VALUES
-    -- fechada: 2h10 → 1ª hora 12 + 2 adicionais 12 = 24
-    (1, 3, 2, 2, '2026-09-20 08:00:00', '2026-09-20 10:10:00', 24.00, 'pix',           'fechada',   NULL),
-    -- fechada: 10 min, dentro da tolerância → isenta (RN04)
-    (2, 1, 3, 2, '2026-09-21 14:00:00', '2026-09-21 14:10:00',  0.00, 'dinheiro',      'fechada',   NULL),
-    -- fechada: 26h → 1 diária (45) + 2h (12 + 6) = 63, limitada pela diária por período de 24h
-    (3, 4, 4, 2, '2026-09-22 09:00:00', '2026-09-23 11:00:00', 63.00, 'cartao_credito','fechada',   NULL),
+    -- avulso, 2h10 (08:00 às 10:10 em Brasília) → 1ª hora 12 + 2 adicionais 12 = 24
+    (1, 6, 2, 2, '2026-11-20 11:00:00', '2026-11-20 13:10:00', 24.00, 'pix',            'fechada',   NULL),
+    -- avulso, 10 min, dentro da tolerância → isenta (RN04)
+    (2, 7, 3, 2, '2026-11-21 17:00:00', '2026-11-21 17:10:00',  0.00, NULL,             'fechada',   NULL),
+    -- avulso, 26h → 1 diária (45) + 2h (12 + 6) = 63, limitada pela diária por período de 24h
+    (3, 7, 8, 2, '2026-11-22 12:00:00', '2026-11-23 14:00:00', 63.00, 'cartao_credito', 'fechada',   NULL),
     -- cancelada: operador registrou a placa errada
-    (4, 5, 6, 3, '2026-09-25 18:30:00', NULL, NULL, NULL, 'cancelada', 'Placa registrada incorretamente'),
-    -- abertas (coerentes com vagas 1 e 5 marcadas como ocupadas)
-    (5, 1, 1, 2, '2026-09-28 07:45:00', NULL, NULL, NULL, 'aberta', NULL),
-    (6, 2, 5, 3, '2026-09-28 08:20:00', NULL, NULL, NULL, 'aberta', NULL);
+    (4, 8, 6, 3, '2026-11-25 21:30:00', NULL, NULL, NULL, 'cancelada', 'Placa registrada incorretamente'),
+    -- mensalista, 3h → sem cobrança por estadia (RN09)
+    (5, 3, 2, 2, '2026-11-26 12:00:00', '2026-11-26 15:00:00',  0.00, NULL,             'fechada',   NULL);
+
+-- Estadias abertas, com entrada relativa ao momento da carga (coerentes com as vagas 1 e 5 ocupadas)
+INSERT INTO estadia (id, veiculo_id, vaga_id, tarifa_id, entrada, status) VALUES
+    (6, 1, 1, 2, datetime('now', '-3 hours', '-20 minutes'), 'aberta'),   -- mensalista
+    (7, 8, 5, 3, datetime('now', '-2 hours', '-10 minutes'), 'aberta');   -- avulso (moto)
 
 -- ============================================================================
 -- Consultas de verificação (opcionais)
 -- ============================================================================
 -- SELECT v.placa, c.nome, s.setor || '-' || s.numero AS vaga, e.entrada
 --   FROM estadia e JOIN veiculo v ON v.id = e.veiculo_id
---   JOIN cliente c ON c.id = v.cliente_id JOIN vaga s ON s.id = e.vaga_id
+--   LEFT JOIN cliente c ON c.id = v.cliente_id JOIN vaga s ON s.id = e.vaga_id
 --  WHERE e.status = 'aberta';
 -- SELECT setor, tipo, status, COUNT(*) FROM vaga GROUP BY setor, tipo, status;

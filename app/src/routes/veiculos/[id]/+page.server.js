@@ -1,6 +1,7 @@
 // UC02 – Manter Veículo (RF02): inclusão e alteração, com «include» Validar Placa.
-// Também atende o «extend» Cadastrar Veículo na Hora do UC05: quando chega de
-// /estadias/entrada (?retorno=entrada&placa=...), volta para a entrada depois de salvar.
+// O cadastro é do veículo de mensalista, por isso exige o cliente. Editar um veículo
+// avulso e escolher um cliente transforma-o em veículo de mensalista.
+// Quando chega de /estadias/entrada (?retorno=entrada&placa=...), volta para a entrada depois de salvar.
 import { error, fail, redirect } from '@sveltejs/kit';
 import { obterDb, repositorios, traduzirErroBanco } from '$lib/server/db.js';
 import { normalizarPlaca, texto, validarPlaca } from '$lib/server/validacao.js';
@@ -41,7 +42,7 @@ export const actions = {
 
     const { veiculos, clientes } = repositorios(obterDb(platform));
     if (!valores.cliente_id || !(await clientes.buscar(valores.cliente_id))) {
-      return fail(400, { erro: 'Selecione o cliente proprietário do veículo.', valores });
+      return fail(400, { erro: 'Selecione o cliente mensalista dono do veículo.', valores });
     }
     if (!validarPlaca(valores.placa)) {
       return fail(400, { erro: 'Placa inválida: use o padrão Mercosul (AAA0A00) ou o anterior (AAA0000) (RN06).', valores });
@@ -52,9 +53,10 @@ export const actions = {
     const id = params.id === 'novo' ? undefined : Number(params.id);
     if (id && (await veiculos.possuiEstadiaAberta(id))) {
       const atual = await veiculos.buscar(id);
-      if (atual.tipo !== valores.tipo || atual.pcd !== valores.pcd || atual.placa !== valores.placa) {
+      const mudou = ['tipo', 'pcd', 'placa', 'cliente_id'].some((campo) => atual[campo] !== valores[campo]);
+      if (mudou) {
         return fail(400, {
-          erro: 'O veículo está no pátio: placa, tipo e PCD só podem ser alterados depois da saída.',
+          erro: 'O veículo está no pátio: placa, tipo, PCD e cliente só podem ser alterados depois da saída.',
           valores
         });
       }
